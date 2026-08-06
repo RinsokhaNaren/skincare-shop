@@ -1,0 +1,58 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h3 class="mb-0">My Wishlist</h3>
+</div>
+
+@if($items->count() === 0)
+  <div class="alert alert-info">Your wishlist is empty.</div>
+@else
+  <div class="row g-3">
+    @foreach($items as $item)
+      @php $p = $item->product; @endphp
+      <div class="col-md-3">
+        <div class="card h-100">
+          @if($p->image_path)
+            <img src="{{ asset('storage/'.$p->image_path) }}" class="card-img-top" style="height:180px;object-fit:cover;">
+          @endif
+
+          <div class="card-body">
+            <div class="small text-muted">{{ $p->category?->name }}</div>
+            <h6 class="card-title">{{ $p->name }}</h6>
+
+            <div class="d-flex justify-content-between">
+              <span>${{ number_format($p->price,2) }}</span>
+              <span class="badge {{ $p->stock>0?'bg-success':'bg-secondary' }}">
+                {{ $p->stock>0?'In stock':'Out' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="card-footer bg-white border-0 d-grid gap-2">
+            <a href="{{ route('products.show',$p->slug) }}" class="btn btn-sm btn-outline-dark">View</a>
+
+            <form method="POST" action="{{ route('cart.add',$p) }}">
+              @csrf
+              <input type="hidden" name="qty" value="1">
+              <button class="btn btn-sm btn-dark" {{ $p->stock==0 ? 'disabled' : '' }}>
+                {{ $p->stock==0 ? 'Out of stock' : 'Add to Cart' }}
+              </button>
+            </form>
+
+            <form method="POST" action="{{ route('wishlist.remove',$item) }}"
+                  onsubmit="return confirm('Remove from wishlist?')">
+              @csrf
+              <button class="btn btn-sm btn-outline-danger">Remove</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    @endforeach
+  </div>
+
+  <div class="mt-3">
+    {{ $items->links() }}
+  </div>
+@endif
+@endsection

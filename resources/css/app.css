@@ -1,0 +1,265 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+/* ==============================
+   GLOBAL (Store + Admin)
+============================== */
+:root{
+  --radius: 8px;
+
+  --brand: #101418;
+  --brand-2:#24313f;
+  --accent:#c2410c;
+  --mint:#0f766e;
+  --bg:#f5f6f8;
+  --card:#ffffff;
+  --muted:#6b7280;
+  --shadow: 0 8px 24px rgba(17,24,39,.07);
+}
+
+body{
+  background: var(--bg);
+  font-size: 15px;
+  color: #111827;
+}
+
+.container-xxl{ max-width: 1320px; }
+
+.card{
+  border: 1px solid rgba(17,24,39,.07);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.btn, .form-control, .form-select{
+  border-radius: 8px;
+}
+
+.badge{ border-radius: 999px; }
+
+.soft-muted{ color: var(--muted) !important; }
+
+.table > :not(caption) > * > *{
+  border-bottom-color: rgba(0,0,0,.06);
+}
+
+/* Product card images */
+.product-img{
+  aspect-ratio: 4 / 3;
+  height: auto;
+  width: 100%;
+  object-fit: cover;
+}
+
+.store-navbar{
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 8px 24px rgba(16,24,40,.08);
+}
+
+.store-navbar .navbar-brand,
+.store-navbar .nav-link{
+  color: #111827;
+}
+
+.store-navbar .nav-link.active,
+.store-navbar .nav-link:hover{
+  color: var(--accent);
+}
+
+.store-hero{
+  min-height: 390px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.store-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: linear-gradient(90deg, rgba(16,20,24,.82), rgba(16,20,24,.36), rgba(16,20,24,.05));
+}
+
+.store-hero-content{
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  max-width: 620px;
+}
+
+/* Blog banner caption (carousel) */
+.carousel-caption{
+  background: rgba(0,0,0,.45);
+  border-radius: 16px;
+  padding: 18px 20px;
+  max-width: 520px;
+}
+@media(max-width:768px){
+  .carousel-caption{ max-width: 100%; }
+}
+
+/* ==============================
+   STORE NAVBAR
+============================== */
+.navbar{
+  box-shadow: 0 10px 30px rgba(16,24,40,.12);
+}
+
+/* ==============================
+   ADMIN THEME
+============================== */
+.admin-shell{
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+.admin-topbar{
+  background: var(--brand);
+  height: 56px; /* IMPORTANT for sidebar calc */
+}
+
+.admin-brand-badge{
+  width:36px;
+  height:36px;
+  border-radius:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background: rgba(236,72,153,.15);
+  color:#fff;
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+/* KPI icon styles */
+.kpi-icon{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background: rgba(16,185,129,.12);
+  color: var(--mint);
+}
+.kpi-icon.pink{ background: rgba(236,72,153,.12); color: var(--accent); }
+.kpi-icon.gray{ background: rgba(17,24,39,.07); color: #111827; }
+
+/* Admin card variant */
+.admin-card{
+  background: var(--card);
+  border: 1px solid rgba(17,24,39,.06);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ==============================
+   ADMIN SIDEBAR (FULL HEIGHT + NO FLICKER)
+============================== */
+.sidebar{
+  background:#fff;
+  border-right: 1px solid rgba(17,24,39,.08);
+
+  /* full height */
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.sidebar-title{
+  color: var(--muted);
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.sidebar .nav-link{
+  position: relative;
+  color:#111827;
+  border-radius: 8px;
+  padding: .72rem .85rem;
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+
+  /* ✅ Keep size stable */
+  border: 1px solid transparent;
+  font-weight: 500;                 /* ✅ constant weight */
+  will-change: background-color;    /* helps reduce repaint flicker */
+
+  transition: background .15s ease, color .15s ease;
+}
+
+.sidebar .nav-link:hover{
+  background: rgba(17,24,39,.04);
+}
+
+/* ✅ Active state WITHOUT border change or font-weight change */
+.sidebar .nav-link.active{
+  background: rgba(194,65,12,.11);
+  color: #111827;
+}
+
+/* ✅ Left accent bar (no layout shift) */
+.sidebar .nav-link.active::before{
+  content:"";
+  position:absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* ✅ Fix icon alignment (no shifting) */
+.sidebar .nav-link i{
+  width: 18px;
+  text-align: center;
+  color: #374151;
+}
+
+/* ✅ Remove focus flash */
+.sidebar .nav-link:focus,
+.sidebar .nav-link:focus-visible{
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* optional scrollbar */
+.sidebar::-webkit-scrollbar{ width: 8px; }
+.sidebar::-webkit-scrollbar-thumb{
+  background: rgba(17,24,39,.15);
+  border-radius: 10px;
+}
+
+/* ==============================
+   MOBILE SIDEBAR (OFFCANVAS STYLE)
+============================== */
+@media (max-width: 991px){
+  .sidebar{
+    position: fixed;
+    top: 56px;
+    left: 0;
+    width: 280px;
+    height: calc(100vh - 56px);
+    transform: translateX(-110%);
+    transition: transform .18s ease;  /* ✅ only transform = less flicker */
+    z-index: 1040;
+    overflow-y: auto;
+  }
+
+  .sidebar.show{ transform: translateX(0); }
+
+  .sidebar-backdrop{
+    position: fixed;
+    inset: 56px 0 0 0;
+    background: rgba(17,24,39,.35);
+    z-index: 1039;
+    display:none;
+  }
+  .sidebar-backdrop.show{ display:block; }
+}

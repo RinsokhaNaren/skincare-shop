@@ -1,0 +1,86 @@
+@extends('admin.layout')
+
+@section('content')
+<h3>Edit Product</h3>
+
+{{-- Main Product Information --}}
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data">
+      @csrf
+      @method('PUT')
+
+      @include('admin.products._form', ['product' => $product, 'categories' => $categories, 'brands' => $brands])
+
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-dark">Update Product</button>
+        <a class="btn btn-outline-secondary" href="{{ route('admin.products.index') }}">Back</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{{-- 9.3 Variants Section --}}
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title">Variants</h5>
+    <hr>
+
+    {{-- Form to Add New Variant --}}
+    <form method="POST" action="{{ route('admin.products.variants.store', $product) }}" class="row g-2 mb-4">
+      @csrf
+      <div class="col-md-3"><input name="name" class="form-control" placeholder="e.g. 50ml" required></div>
+      <div class="col-md-2"><input name="sku" class="form-control" placeholder="SKU"></div>
+      <div class="col-md-2"><input name="price" type="number" step="0.01" class="form-control" placeholder="Price" required></div>
+      <div class="col-md-2"><input name="stock" type="number" class="form-control" placeholder="Stock" required></div>
+      <div class="col-md-2">
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" name="is_active" value="1" checked>
+          <label class="form-check-label">Active</label>
+        </div>
+      </div>
+      <div class="col-md-1"><button class="btn btn-dark w-100">Add</button></div>
+    </form>
+
+    {{-- Table to Manage Existing Variants --}}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Name</th><th>SKU</th><th class="text-end">Price</th><th class="text-end">Stock</th><th class="text-center">Active</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach($product->variants as $v)
+          <tr>
+            {{-- Update Variant Form --}}
+            <form method="POST" action="{{ route('admin.products.variants.update', [$product, $v]) }}">
+              @csrf
+              @method('PUT') {{-- Assuming update uses PUT/PATCH --}}
+              <td><input name="name" class="form-control" value="{{ $v->name }}" required></td>
+              <td><input name="sku" class="form-control" value="{{ $v->sku }}"></td>
+              <td><input name="price" type="number" step="0.01" class="form-control text-end" value="{{ $v->price }}" required></td>
+              <td><input name="stock" type="number" class="form-control text-end" value="{{ $v->stock }}" required></td>
+              <td class="text-center">
+                <input type="checkbox" name="is_active" value="1" {{ $v->is_active ? 'checked' : '' }}>
+              </td>
+              <td class="text-end">
+                <div class="d-flex gap-1 justify-content-end">
+                  <button class="btn btn-sm btn-outline-dark">Save</button>
+            </form>
+
+            {{-- Delete Variant Form --}}
+            <form method="POST" action="{{ route('admin.products.variants.destroy', [$product, $v]) }}">
+              @csrf @method('DELETE')
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete variant?')">Delete</button>
+            </form>
+                </div>
+              </td>
+          </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+@endsection
