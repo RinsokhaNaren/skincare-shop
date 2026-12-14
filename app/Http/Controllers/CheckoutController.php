@@ -5,14 +5,20 @@ namespace App\Http\Controllers;
 use App\Mail\AdminNewOrder;
 use App\Mail\OrderPlaced;
 use App\Models\Coupon;
+use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentMethod;
+use App\Models\PickupLocation;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\User;
+use App\Notifications\NewOrderPlaced;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 class CheckoutController extends Controller
 {
@@ -24,12 +30,18 @@ class CheckoutController extends Controller
         }
 
         $subtotal = collect($cart)->sum(fn ($i) => $i['price'] * $i['qty']);
-        $shipping = 1.50;
+
+        $paymentMethods = PaymentMethod::where('is_active', 1)->orderBy('sort_order')->get();
+        $deliveryMethods = DeliveryMethod::where('is_active', 1)->orderBy('sort_order')->get();
+        $shipping = (float) ($deliveryMethods->first()->shipping_fee ?? 0);
+        $pickupLocations = PickupLocation::where('is_active', 1)->orderBy('sort_order')->orderBy('name')->get();
+
+        $provinces = config('cambodia.provinces');
 
         // ✅ Auto-fill checkout from saved address
         $address = auth()->user()->address;
 
-        return view('store.checkout', compact('cart', 'subtotal', 'shipping', 'address'));
+        return view('store.checkout', compact('cart', 'subtotal', 'shipping', 'address', 'paymentMethods', 'deliveryMethods', 'pickupLocations', 'provinces'));
     }
 
     public function place(Request $request)
@@ -43,16 +55,33 @@ class CheckoutController extends Controller
             'full_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
             'address_line' => ['required', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:120'],
+            'city' => ['nullable', 'string', 'in:'.implode(',', config('cambodia.provinces'))],
             'country' => ['nullable', 'string', 'max:120'],
 
-            'payment_method' => ['required', 'in:cod,aba'],
+            'payment_method_id' => ['required', 'exists:payment_methods,id'],
+            'delivery_method_id' => ['required', 'exists:delivery_methods,id'],
+            'pickup_location_id' => ['nullable', 'exists:pickup_locations,id'],
             'payment_reference' => ['nullable', 'string', 'max:120'],
             'payment_slip' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        $paymentMethod = PaymentMethod::where('is_active', 1)->find($data['payment_method_id']);
+        $deliveryMethod = DeliveryMethod::where('is_active', 1)->find($data['delivery_method_id']);
+
+        if (!$paymentMethod || !$deliveryMethod) {
+            return back()->withInput()->with('error', 'Please choose a valid payment and delivery method.');
+        }
+
+        $pickupLocation = null;
+        if ($deliveryMethod->is_pickup) {
+            $pickupLocation = PickupLocation::where('is_active', 1)->find($data['pickup_location_id'] ?? null);
+            if (!$pickupLocation) {
+                return back()->withInput()->with('error', 'Please choose a pickup branch.');
+            }
+        }
+
         try {
-            $order = DB::transaction(function () use ($cart, $data, $request) {
+            $order = DB::transaction(function () use ($cart, $data, $request, $paymentMethod, $deliveryMethod, $pickupLocation) {
 
                 // ✅ Extract IDs from cart items (variant-safe)
                 $productIds = collect($cart)->pluck('product_id')->unique()->values()->all();
@@ -117,7 +146,7 @@ class CheckoutController extends Controller
                     }
                 }
 
-                $shipping = 1.50;
+                $shipping = (float) $deliveryMethod->shipping_fee;
                 $total = max(0, ($subtotal - $discount) + $shipping);
 
                 // ✅ Upload slip
@@ -131,13 +160,16 @@ class CheckoutController extends Controller
                     'user_id' => $request->user()->id,
                     'status' => 'pending',
 
-                    'payment_method' => $data['payment_method'],
+                    'payment_method' => $paymentMethod->slug,
+                    'payment_method_id' => $paymentMethod->id,
                     'payment_status' => 'unpaid',
                     'payment_reference' => $data['payment_reference'] ?? null,
                     'payment_slip' => $slipPath,
 
                     'subtotal' => $subtotal,
                     'shipping_fee' => $shipping,
+                    'delivery_method_id' => $deliveryMethod->id,
+                    'pickup_location_id' => $pickupLocation?->id,
 
                     'coupon_id' => $couponId,
                     'coupon_code' => $couponCode,
@@ -214,7 +246,7 @@ class CheckoutController extends Controller
 
             // ✅ Email (outside transaction)
             try {
-                $order->load('items', 'user');
+                $order->load('items', 'user', 'pickupLocation');
 
                 Mail::to($request->user()->email)->queue(new OrderPlaced($order));
 
@@ -224,6 +256,16 @@ class CheckoutController extends Controller
                 }
             } catch (\Throwable $e) {
                 Log::error('Order email failed: ' . $e->getMessage());
+            }
+
+            // ✅ In-app notification bell for admins/employees
+            try {
+                $staff = User::permission('orders.view')->get();
+                if ($staff->isNotEmpty()) {
+                    Notification::send($staff, new NewOrderPlaced($order));
+                }
+            } catch (\Throwable $e) {
+                Log::error('Order notification failed: ' . $e->getMessage());
             }
 
             session()->forget('cart');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Banner;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -24,8 +25,17 @@ class StoreController extends Controller
             ->take(8)
             ->get();
 
+        $categories = Category::orderBy('name')->take(6)->get();
+
+        // ✅ Latest blog posts (brief preview, like the product grid)
+        $latestPosts = BlogPost::published()
+            ->with('category', 'author')
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
         // ✅ Return ONCE
-        return view('store.home', compact('featured', 'banners'));
+        return view('store.home', compact('featured', 'banners', 'categories', 'latestPosts'));
     }
 
     public function products(Request $request)
@@ -84,6 +94,7 @@ class StoreController extends Controller
         $product->load([
             'category',
             'variants' => fn ($q) => $q->where('is_active', 1)->orderBy('name'),
+            'images',
         ]);
 
         $approvedReviews = $product->approvedReviews()
@@ -94,6 +105,17 @@ class StoreController extends Controller
         $avgRating = round((float) $product->approvedReviews()->avg('rating'), 1);
         $reviewsCount = $product->approvedReviews()->count();
 
-        return view('store.show', compact('product', 'approvedReviews', 'avgRating', 'reviewsCount'));
+        $related = Product::query()
+            ->where('is_active', 1)
+            ->where('id', '!=', $product->id)
+            ->where('category_id', $product->category_id)
+            ->withCount('variants')
+            ->withAvg('approvedReviews', 'rating')
+            ->withCount('approvedReviews')
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('store.show', compact('product', 'approvedReviews', 'avgRating', 'reviewsCount', 'related'));
     }
 }

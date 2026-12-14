@@ -24,15 +24,7 @@ class DeliveryMethodController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string'],
-            'shipping_fee' => ['nullable', 'numeric', 'min:0'],
-            'coverage' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'is_active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $data = $this->validated($request);
 
         $path = null;
         if ($request->hasFile('logo')) {
@@ -47,6 +39,7 @@ class DeliveryMethodController extends Controller
             'coverage' => $data['coverage'] ?? null,
             'logo_path' => $path,
             'is_active' => $request->boolean('is_active', true),
+            'is_pickup' => $request->boolean('is_pickup', false),
             'sort_order' => $data['sort_order'] ?? 0,
         ]);
 
@@ -60,15 +53,7 @@ class DeliveryMethodController extends Controller
 
     public function update(Request $request, DeliveryMethod $deliveryMethod)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string'],
-            'shipping_fee' => ['nullable', 'numeric', 'min:0'],
-            'coverage' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'is_active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $data = $this->validated($request);
 
         $path = $deliveryMethod->logo_path;
         if ($request->hasFile('logo')) {
@@ -86,6 +71,7 @@ class DeliveryMethodController extends Controller
             'coverage' => $data['coverage'] ?? null,
             'logo_path' => $path,
             'is_active' => $request->boolean('is_active', true),
+            'is_pickup' => $request->boolean('is_pickup', false),
             'sort_order' => $data['sort_order'] ?? 0,
         ]);
 
@@ -101,5 +87,19 @@ class DeliveryMethodController extends Controller
         $deliveryMethod->delete();
 
         return redirect()->route('admin.delivery-methods.index')->with('success', 'Delivery method deleted.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string'],
+            'shipping_fee' => ['nullable', 'numeric', 'min:0'],
+            'coverage' => ['nullable', 'string', 'max:255'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'is_active' => ['nullable', 'boolean'],
+            'is_pickup' => ['nullable', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
     }
 }

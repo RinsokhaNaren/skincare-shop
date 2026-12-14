@@ -16,7 +16,7 @@
 <body>
   <div class="header">
     <div>
-      <h2 style="margin:0;">Skincare Shop</h2>
+      <h2 style="margin:0;">BN Cosmetic</h2>
       <div>Invoice</div>
     </div>
     <div class="right">
@@ -27,16 +27,21 @@
   </div>
 
   <div class="box">
-    <strong>Ship To</strong><br>
+    <strong>{{ $order->pickupLocation ? 'Pickup At' : 'Ship To' }}</strong><br>
     {{ $order->full_name }}<br>
     {{ $order->phone }}<br>
-    {{ $order->address_line }}<br>
-    {{ $order->city }} {{ $order->country }}<br>
+    @if($order->pickupLocation)
+      {{ $order->pickupLocation->name }}<br>
+      {{ $order->pickupLocation->address }}@if($order->pickupLocation->city), {{ $order->pickupLocation->city }}@endif<br>
+    @else
+      {{ $order->address_line }}<br>
+      {{ $order->city }} {{ $order->country }}<br>
+    @endif
   </div>
 
   <div class="box">
     <strong>Payment</strong><br>
-    Method: {{ strtoupper($order->payment_method ?? 'N/A') }}<br>
+    Method: {{ $order->paymentMethod->name ?? strtoupper($order->payment_method ?? 'N/A') }}<br>
     Status: {{ strtoupper($order->payment_status ?? 'UNPAID') }}<br>
     @if($order->payment_reference)
       Ref: {{ $order->payment_reference }}<br>
@@ -69,8 +74,9 @@
     @if($order->discount_amount > 0)
       <div>Discount ({{ $order->coupon_code }}): -${{ number_format($order->discount_amount,2) }}</div>
     @endif
-    <div>Shipping: ${{ number_format($order->shipping_fee,2) }}</div>
+    <div>Shipping: ${{ number_format($order->shipping_fee,2) }}@if($order->deliveryMethod) ({{ $order->deliveryMethod->name }})@endif</div>
     <div style="font-size:14px;"><strong>Total: ${{ number_format($order->total,2) }}</strong></div>
+    <div style="color:#777;">≈ {{ \App\Support\Currency::formatKhr($order->total) }}</div>
   </div>
 
   <div style="margin-top:10px; color:#777;">

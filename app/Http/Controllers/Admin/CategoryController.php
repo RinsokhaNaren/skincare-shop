@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -27,11 +25,6 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name' => ['required','string','max:120','unique:categories,name'],
-            'description' => ['nullable','string'],
-            'image' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
-            'seo_title' => ['nullable','string','max:160'],
-            'seo_description' => ['nullable','string','max:255'],
-            'canonical_url' => ['nullable','string','max:255'],
         ]);
 
         $slug = Str::slug($data['name']);
@@ -39,26 +32,16 @@ class CategoryController extends Controller
             $slug .= '-' . time();
         }
 
-        $imagePath = null;
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('categories', 'public');
-        }
-
         $category = Category::create([
             'name' => $data['name'],
             'slug' => $slug,
-            'description' => $data['description'] ?? null,
-            'image_path' => $imagePath,
-            'seo_title' => $data['seo_title'] ?? null,
-            'seo_description' => $data['seo_description'] ?? null,
-            'canonical_url' => $data['canonical_url'] ?? null,
         ]);
 
         // ✅ Audit log: category created
         AuditLogger::log('category.created', 'Category', $category->id, [
             'name' => $category->name,
             'slug' => $category->slug,
-            'by' => Auth::user()?->email,
+            'by' => auth()->user()?->email,
         ]);
 
         return redirect()->route('admin.categories.index')->with('success','Category created.');
@@ -75,11 +58,6 @@ class CategoryController extends Controller
 
         $data = $request->validate([
             'name' => ['required','string','max:120','unique:categories,name,'.$category->id],
-            'description' => ['nullable','string'],
-            'image' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
-            'seo_title' => ['nullable','string','max:160'],
-            'seo_description' => ['nullable','string','max:255'],
-            'canonical_url' => ['nullable','string','max:255'],
         ]);
 
         $slug = Str::slug($data['name']);
@@ -87,22 +65,9 @@ class CategoryController extends Controller
             $slug .= '-' . time();
         }
 
-        $imagePath = $category->image_path;
-        if ($request->hasFile('image')) {
-            if ($category->image_path) {
-                Storage::disk('public')->delete($category->image_path);
-            }
-            $imagePath = $request->file('image')->store('categories', 'public');
-        }
-
         $category->update([
             'name' => $data['name'],
             'slug' => $slug,
-            'description' => $data['description'] ?? null,
-            'image_path' => $imagePath,
-            'seo_title' => $data['seo_title'] ?? null,
-            'seo_description' => $data['seo_description'] ?? null,
-            'canonical_url' => $data['canonical_url'] ?? null,
         ]);
 
         $new = $category->only(['name','slug']);
@@ -111,7 +76,7 @@ class CategoryController extends Controller
         AuditLogger::log('category.updated', 'Category', $category->id, [
             'old' => $old,
             'new' => $new,
-            'by' => Auth::user()?->email,
+            'by' => auth()->user()?->email,
         ]);
 
         return redirect()->route('admin.categories.index')->with('success','Category updated.');
@@ -121,16 +86,12 @@ class CategoryController extends Controller
     {
         $snapshot = $category->only(['id','name','slug']);
 
-        if ($category->image_path) {
-            Storage::disk('public')->delete($category->image_path);
-        }
-
         $category->delete();
 
         // ✅ Audit log: category deleted
         AuditLogger::log('category.deleted', 'Category', $snapshot['id'], [
             'deleted' => $snapshot,
-            'by' => Auth::user()?->email,
+            'by' => auth()->user()?->email,
         ]);
 
         return back()->with('success','Category deleted.');

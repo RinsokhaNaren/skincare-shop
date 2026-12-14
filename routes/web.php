@@ -13,8 +13,14 @@ use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\ContactController;
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\DeliveryMethodController;
+use App\Http\Controllers\Admin\PaymentMethodController;
+use App\Http\Controllers\Admin\PickupLocationController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -36,25 +42,19 @@ use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\SaleController;
 use App\Http\Controllers\Admin\ReturnController;
 use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\SeoController;
-use App\Http\Controllers\Admin\DeliveryMethodController;
-use App\Http\Controllers\Admin\PaymentMethodController;
 
 /*
 |--------------------------------------------------------------------------
 | Public Store
 |--------------------------------------------------------------------------
 */
-Route::get('/', [StoreController::class, 'home'])->name('home');
+Route::get('/lang/{locale}', function (string $locale) {
+    if (in_array($locale, ['en', 'km'], true)) {
+        session(['locale' => $locale]);
+    }
 
-Route::get('/products', [StoreController::class, 'products'])->name('products.index');
-Route::get('/products/{product:slug}', [StoreController::class, 'show'])->name('products.show');
-
-Route::get('/login', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'create'])->name('login');
-Route::post('/login', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'store']);
-Route::post('/logout', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'destroy'])->name('logout');
-Route::get('/register', [\App\Http\Controllers\Auth\RegisteredUserController::class, 'create'])->name('register');
-Route::post('/register', [\App\Http\Controllers\Auth\RegisteredUserController::class, 'store']);
+    return back();
+})->where('locale', 'en|km')->name('lang.switch');
 
 Route::get('/dashboard', function () {
     if (auth()->check() && auth()->user()->hasAnyRole(['admin', 'employee', 'administrator', 'manager', 'staff'])) {
@@ -63,6 +63,11 @@ Route::get('/dashboard', function () {
 
     return redirect()->route('home');
 })->name('dashboard');
+
+Route::get('/', [StoreController::class, 'home'])->name('home');
+
+Route::get('/products', [StoreController::class, 'products'])->name('products.index');
+Route::get('/products/{product:slug}', [StoreController::class, 'show'])->name('products.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -93,6 +98,16 @@ Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.sho
 
 /*
 |--------------------------------------------------------------------------
+| Contact
+|--------------------------------------------------------------------------
+*/
+Route::get('/contact', [ContactController::class, 'show'])->name('contact.show');
+Route::post('/contact', [ContactController::class, 'send'])
+    ->middleware('throttle:5,1')
+    ->name('contact.send');
+
+/*
+|--------------------------------------------------------------------------
 | Authenticated Customer Routes
 |--------------------------------------------------------------------------
 */
@@ -101,6 +116,7 @@ Route::middleware('auth')->group(function () {
     // Account pages (optional)
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::post('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::delete('/account/profile/avatar', [AccountController::class, 'removeAvatar'])->name('account.profile.avatar.remove');
 
     Route::get('/account/password', [AccountController::class, 'password'])->name('account.password');
     Route::post('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
@@ -155,6 +171,18 @@ Route::prefix('admin')
         Route::get('/', [AdminDashboardController::class, 'index'])
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
+
+        /*
+        | Notification bell (no extra permission — any admin/employee sees their own)
+        */
+        Route::get('notifications', [NotificationController::class, 'index'])
+            ->name('notifications.index');
+
+        Route::post('notifications/{id}/read', [NotificationController::class, 'markRead'])
+            ->name('notifications.read');
+
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])
+            ->name('notifications.read-all');
 
         /*
         | Orders (employee allowed if permission)
@@ -230,6 +258,19 @@ Route::prefix('admin')
             ->middleware('permission:products.edit')
             ->name('products.variants.destroy');
 
+        // Gallery images
+        Route::post('products/{product}/images', [AdminProductController::class, 'storeImages'])
+            ->middleware('permission:products.edit')
+            ->name('products.images.store');
+
+        Route::delete('products/{product}/images/{image}', [AdminProductController::class, 'destroyImage'])
+            ->middleware('permission:products.edit')
+            ->name('products.images.destroy');
+
+        Route::post('products/{product}/images/{image}/cover', [AdminProductController::class, 'makeCoverImage'])
+            ->middleware('permission:products.edit')
+            ->name('products.images.cover');
+
         /*
         | Categories (permission based)
         */
@@ -281,42 +322,40 @@ Route::prefix('admin')
         |--------------------------------------------------------------------------
         */
 
-        // Suppliers
+        // Suppliers — simple master-data CRUD, no detail view
         Route::resource('suppliers', SupplierController::class)
+            ->except(['show'])
             ->names('suppliers');
 
-        // Staff
+        // Staff — simple master-data CRUD, no detail view
         Route::resource('staff', StaffController::class)
+            ->except(['show'])
             ->names('staff');
 
-        // Customers
+        // Customers — simple master-data CRUD, no detail view
         Route::resource('customers', CustomerController::class)
+            ->except(['show'])
             ->names('customers');
 
-        // Warehouses
+        // Warehouses — simple master-data CRUD, no detail view
         Route::resource('warehouses', WarehouseController::class)
+            ->except(['show'])
             ->names('warehouses');
 
-        // Purchases
+        // Purchases — immutable ledger entries (delete + recreate to correct), no edit
         Route::resource('purchases', PurchaseController::class)
+            ->except(['edit', 'update'])
             ->names('purchases');
 
-        // Sales
+        // Sales — immutable ledger entries (delete + recreate to correct), no edit
         Route::resource('sales', SaleController::class)
+            ->except(['edit', 'update'])
             ->names('sales');
 
-        // Returns
+        // Returns — immutable ledger entries (delete + recreate to correct), no edit
         Route::resource('returns', ReturnController::class)
+            ->except(['edit', 'update'])
             ->names('returns');
-
-        Route::resource('delivery-methods', DeliveryMethodController::class)
-            ->names('delivery-methods');
-
-        Route::resource('payment-methods', PaymentMethodController::class)
-            ->names('payment-methods');
-
-        Route::get('seo', [SeoController::class, 'index'])->name('seo.index');
-        Route::post('seo', [SeoController::class, 'update'])->name('seo.update');
 
         /*
         |--------------------------------------------------------------------------
@@ -335,6 +374,54 @@ Route::prefix('admin')
 
         Route::get('reports/returns', [ReportController::class, 'returns'])
             ->name('reports.returns');
+
+        Route::get('reports/stock/export-csv', [ReportController::class, 'exportStockCsv'])
+            ->name('reports.stock.export-csv');
+        Route::get('reports/stock/export-pdf', [ReportController::class, 'exportStockPdf'])
+            ->name('reports.stock.export-pdf');
+
+        Route::get('reports/purchases/export-csv', [ReportController::class, 'exportPurchasesCsv'])
+            ->name('reports.purchases.export-csv');
+        Route::get('reports/purchases/export-pdf', [ReportController::class, 'exportPurchasesPdf'])
+            ->name('reports.purchases.export-pdf');
+
+        Route::get('reports/sales/export-csv', [ReportController::class, 'exportSalesCsv'])
+            ->name('reports.sales.export-csv');
+        Route::get('reports/sales/export-pdf', [ReportController::class, 'exportSalesPdf'])
+            ->name('reports.sales.export-pdf');
+
+        Route::get('reports/returns/export-csv', [ReportController::class, 'exportReturnsCsv'])
+            ->name('reports.returns.export-csv');
+        Route::get('reports/returns/export-pdf', [ReportController::class, 'exportReturnsPdf'])
+            ->name('reports.returns.export-pdf');
+
+        // No detail view for any of these — edit covers it. Gated per-action
+        // like the rest of the admin area: .view for browsing, .edit for
+        // anything that changes payment/shipping/pickup configuration.
+        Route::resource('delivery-methods', DeliveryMethodController::class)
+            ->except(['show'])
+            ->middlewareFor('index', 'permission:delivery-methods.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:delivery-methods.edit')
+            ->names('delivery-methods');
+
+        Route::resource('pickup-locations', PickupLocationController::class)
+            ->except(['show'])
+            ->middlewareFor('index', 'permission:pickup-locations.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:pickup-locations.edit')
+            ->names('pickup-locations');
+
+        Route::resource('payment-methods', PaymentMethodController::class)
+            ->except(['show'])
+            ->middlewareFor('index', 'permission:payment-methods.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:payment-methods.edit')
+            ->names('payment-methods');
+
+        Route::get('settings', [SettingController::class, 'index'])
+            ->middleware('permission:settings.view')
+            ->name('settings.index');
+        Route::post('settings', [SettingController::class, 'update'])
+            ->middleware('permission:settings.edit')
+            ->name('settings.update');
 
         /*
         | Reviews

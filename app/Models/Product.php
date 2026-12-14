@@ -40,6 +40,24 @@ class Product extends Model
         return $this->hasMany(\App\Models\ProductVariant::class);
     }
 
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order');
+    }
+
+    /**
+     * Cover image first (image_path), followed by the gallery — the full
+     * ordered set of photos to show on the storefront product page.
+     */
+    public function galleryPaths(): \Illuminate\Support\Collection
+    {
+        return collect([$this->image_path])
+            ->filter()
+            ->merge($this->images->pluck('path'))
+            ->unique()
+            ->values();
+    }
+
     public function purchaseDetails()
     {
         return $this->hasMany(PurchaseDetail::class);

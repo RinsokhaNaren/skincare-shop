@@ -30,11 +30,11 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
-        if ($user?->hasAnyRole(['admin', 'employee', 'administrator', 'manager', 'staff'])) {
+        if ($user?->hasRole('admin') || $user?->hasRole('employee')) {
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('home'));
     }
 
     /**

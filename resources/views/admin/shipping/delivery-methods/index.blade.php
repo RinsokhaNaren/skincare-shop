@@ -18,6 +18,7 @@
             <th>Name</th>
             <th>Coverage</th>
             <th>Shipping Fee</th>
+            <th>Type</th>
             <th>Status</th>
             <th></th>
           </tr>
@@ -28,6 +29,13 @@
               <td class="fw-semibold">{{ $method->name }}</td>
               <td>{{ $method->coverage ?: '-' }}</td>
               <td>${{ number_format($method->shipping_fee, 2) }}</td>
+              <td>
+                @if($method->is_pickup)
+                  <span class="badge bg-info text-dark">Pickup</span>
+                @else
+                  <span class="badge bg-light text-dark border">Delivery</span>
+                @endif
+              </td>
               <td><span class="badge {{ $method->is_active ? 'bg-success' : 'bg-secondary' }}">{{ $method->is_active ? 'Active' : 'Inactive' }}</span></td>
               <td class="text-end">
                 <a href="{{ route('admin.delivery-methods.edit', $method) }}" class="btn btn-sm btn-outline-dark">Edit</a>
@@ -38,7 +46,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="5" class="text-center text-muted py-4">No delivery methods yet.</td></tr>
+            <tr><td colspan="6" class="text-center text-muted py-4">No delivery methods yet.</td></tr>
           @endforelse
         </tbody>
       </table>

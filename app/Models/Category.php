@@ -6,18 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-    protected $fillable = [
-        'name',
-        'slug',
-        'description',
-        'image_path',
-        'seo_title',
-        'seo_description',
-        'canonical_url',
-    ];
+    protected $fillable = ['name','slug'];
 
-    public function products()
-    {
+    public function products() {
         return $this->hasMany(Product::class);
     }
 }

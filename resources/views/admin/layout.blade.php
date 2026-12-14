@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin • {{ config('app.name','Skincare Shop') }}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Admin • {{ config('app.name','BN Cosmetic') }}</title>
   @vite(['resources/css/app.css','resources/js/app.js'])
 
   {{-- ✅ prevents white flash on navigation --}}
@@ -26,14 +27,30 @@
         <i class="bi bi-list"></i>
       </button>
 
-      <a class="navbar-brand fw-semibold d-flex align-items-center gap-2 mb-0" href="{{ route('admin.dashboard') }}">
-        <span>COSMETIC Admin Panel</span>
+      <a class="navbar-brand d-flex align-items-center mb-0" href="{{ route('admin.dashboard') }}">
+        <x-brand-logo suffix="Admin" />
       </a>
     </div>
 
     <div class="d-flex align-items-center gap-2">
       @auth
         <span class="badge bg-light text-dark text-capitalize">{{ $roleName }}</span>
+
+        <div class="dropdown" id="notifBell">
+          <button class="btn btn-outline-light btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="notifBellToggle">
+            <i class="bi bi-bell"></i>
+            <span class="badge rounded-pill bg-danger d-none" id="notifBadge" style="position:absolute;top:-4px;right:-4px;font-size:.6rem;">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-0" style="width:340px;max-height:420px;overflow-y:auto;" id="notifDropdown">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+              <span class="fw-semibold small">Notifications</span>
+              <button type="button" class="btn btn-link btn-sm p-0" id="notifMarkAll">Mark all read</button>
+            </div>
+            <div id="notifList">
+              <div class="text-center text-muted small py-4">Loading…</div>
+            </div>
+          </div>
+        </div>
       @endauth
 
       <a class="btn btn-outline-light btn-sm" href="{{ route('home') }}">
@@ -180,21 +197,24 @@
           </a>
         @endcan
 
-        <a class="nav-link {{ $is('admin.seo') }}" href="{{ route('admin.seo.index') }}">
-          <i class="bi bi-search"></i> SEO
-        </a>
-        <a class="nav-link {{ $is('admin.delivery-methods') }}" href="{{ route('admin.delivery-methods.index') }}">
-          <i class="bi bi-truck"></i> Delivery Methods
-        </a>
-        <a class="nav-link {{ $is('admin.payment-methods') }}" href="{{ route('admin.payment-methods.index') }}">
-          <i class="bi bi-wallet2"></i> Payment Methods
-        </a>
-
         @can('audit.view')
           <a class="nav-link {{ $is('admin.audit') }}" href="{{ route('admin.audit.index') }}">
             <i class="bi bi-clipboard-data"></i> Audit Logs
           </a>
         @endcan
+
+        <a class="nav-link {{ $is('admin.settings') }}" href="{{ route('admin.settings.index') }}">
+          <i class="bi bi-gear"></i> Settings
+        </a>
+        <a class="nav-link {{ $is('admin.delivery-methods') }}" href="{{ route('admin.delivery-methods.index') }}">
+          <i class="bi bi-truck"></i> Delivery Methods
+        </a>
+        <a class="nav-link {{ $is('admin.pickup-locations') }}" href="{{ route('admin.pickup-locations.index') }}">
+          <i class="bi bi-shop"></i> Pickup Locations
+        </a>
+        <a class="nav-link {{ $is('admin.payment-methods') }}" href="{{ route('admin.payment-methods.index') }}">
+          <i class="bi bi-wallet2"></i> Payment Methods
+        </a>
 
       </div>
     </aside>
@@ -257,6 +277,79 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 });
 </script>
+
+@auth
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const badge = document.getElementById('notifBadge');
+  const list = document.getElementById('notifList');
+  const dropdown = document.getElementById('notifDropdown');
+  const markAllBtn = document.getElementById('notifMarkAll');
+  if (!badge || !list) return;
+
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function render(data) {
+    const count = data.unread_count || 0;
+    badge.textContent = count > 9 ? '9+' : count;
+    badge.classList.toggle('d-none', count === 0);
+
+    if (!data.notifications.length) {
+      list.innerHTML = '<div class="text-center text-muted small py-4">No notifications yet.</div>';
+      return;
+    }
+
+    list.innerHTML = data.notifications.map((n) => `
+      <button type="button" class="notif-item d-block w-100 text-start border-0 border-bottom px-3 py-2 bg-white ${n.read ? '' : 'bg-opacity-10 bg-primary'}" data-id="${n.id}" data-order-id="${n.order_id ?? ''}" style="${n.read ? '' : 'background:#eef4ff;'}">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold small">New order #${n.order_id ?? '-'}</span>
+          ${n.read ? '' : '<span class="badge bg-primary" style="font-size:.55rem;">NEW</span>'}
+        </div>
+        <div class="small text-muted">${escapeHtml(n.customer_name)} &middot; $${Number(n.total ?? 0).toFixed(2)}</div>
+        <div class="small text-muted">${escapeHtml(n.payment_method)} &middot; ${n.created_at}</div>
+      </button>
+    `).join('');
+  }
+
+  function fetchNotifications() {
+    fetch('{{ route('admin.notifications.index') }}', { headers: { 'Accept': 'application/json' } })
+      .then((r) => r.json())
+      .then(render)
+      .catch(() => {});
+  }
+
+  list.addEventListener('click', function (e) {
+    const item = e.target.closest('[data-id]');
+    if (!item) return;
+    const orderId = item.dataset.orderId;
+    fetch(`/admin/notifications/${item.dataset.id}/read`, {
+      method: 'POST',
+      headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+    }).finally(() => {
+      if (orderId) window.location.href = `/admin/orders/${orderId}`;
+    });
+  });
+
+  markAllBtn?.addEventListener('click', function () {
+    fetch('{{ route('admin.notifications.read-all') }}', {
+      method: 'POST',
+      headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+    }).then(fetchNotifications);
+  });
+
+  dropdown?.closest('.dropdown')?.addEventListener('show.bs.dropdown', fetchNotifications);
+
+  fetchNotifications();
+  setInterval(fetchNotifications, 20000);
+});
+</script>
+@endauth
+
+@stack('scripts')
 
 </body>
 </html>

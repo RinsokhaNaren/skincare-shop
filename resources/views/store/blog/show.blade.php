@@ -43,7 +43,7 @@
         </h1>
 
         <div class="text-white-50">
-          By <span class="fw-semibold text-white">{{ $post->author->name ?? 'Skincare Shop' }}</span>
+          By <span class="fw-semibold text-white">{{ $post->author->name ?? 'BN Cosmetic' }}</span>
         </div>
       </div>
     </div>
@@ -58,7 +58,7 @@
 
       <h1 class="fw-bold mb-2">{{ $post->title }}</h1>
       <div class="text-muted">
-        By <strong>{{ $post->author->name ?? 'Skincare Shop' }}</strong>
+        By <strong>{{ $post->author->name ?? 'BN Cosmetic' }}</strong>
       </div>
     </div>
   @endif

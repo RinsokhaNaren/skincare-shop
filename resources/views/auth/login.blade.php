@@ -1,76 +1,47 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('content')
-<div class="container-xxl py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-4">
+<h2 class="auth-title">Welcome back</h2>
+<p class="auth-subtitle">Login to continue your skincare routine.</p>
 
-      <div class="text-center mb-3">
-        <div class="fs-1"></div>
-        <h3 class="fw-bold mb-1">Welcome back</h3>
-        <div class="text-muted">Login to continue shopping</div>
-      </div>
+<form method="POST" action="{{ route('login') }}">
+  @csrf
 
-      <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-body p-4">
-
-          @if (session('status'))
-            <div class="alert alert-success">{{ session('status') }}</div>
-          @endif
-
-          @if ($errors->any())
-            <div class="alert alert-danger">
-              <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                  <li>{{ $error }}</li>
-                @endforeach
-              </ul>
-            </div>
-          @endif
-
-          <form method="POST" action="{{ route('login') }}">
-            @csrf
-
-            <div class="mb-3">
-              <label class="form-label">Email</label>
-              <input type="email" name="email" class="form-control form-control-lg"
-                     value="{{ old('email') }}" required autofocus>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label">Password</label>
-              <input type="password" name="password" class="form-control form-control-lg" required>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                <label class="form-check-label" for="remember">Remember me</label>
-              </div>
-
-              @if (Route::has('password.request'))
-                <a class="small text-decoration-none" href="{{ route('password.request') }}">
-                  Forgot password?
-                </a>
-              @endif
-            </div>
-
-            <button class="btn btn-dark btn-lg w-100">Login</button>
-
-            <div class="text-center mt-3">
-              <span class="text-muted">New here?</span>
-              <a class="text-decoration-none fw-semibold" href="{{ route('register') }}">Create account</a>
-            </div>
-          </form>
-
-        </div>
-      </div>
-
-      <div class="text-center mt-3 small text-muted">
-        By logging in, you agree to our Terms & Privacy Policy.
-      </div>
-
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <div class="input-group input-group-lg">
+      <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+      <input type="email" name="email" class="form-control"
+             value="{{ old('email') }}" placeholder="you@example.com" required autofocus>
     </div>
   </div>
-</div>
+
+  <div class="mb-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <label class="form-label">Password</label>
+      @if (Route::has('password.request'))
+        <a class="small text-decoration-none" href="{{ route('password.request') }}">Forgot password?</a>
+      @endif
+    </div>
+    <div class="input-group input-group-lg">
+      <span class="input-group-text"><i class="bi bi-lock"></i></span>
+      <input type="password" name="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+      <button class="input-group-text" type="button" data-toggle-password="#loginPassword" tabindex="-1">
+        <i class="bi bi-eye"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="form-check mb-4">
+    <input class="form-check-input" type="checkbox" name="remember" id="remember">
+    <label class="form-check-label small" for="remember">Remember me</label>
+  </div>
+
+  <button class="btn btn-auth btn-lg w-100">Login</button>
+
+  <div class="text-center mt-4">
+    <span class="text-muted small">New here?</span>
+    <a class="text-decoration-none fw-semibold small" href="{{ route('register') }}">Create an account</a>
+  </div>
+</form>
 @endsection

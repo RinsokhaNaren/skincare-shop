@@ -10,12 +10,26 @@
   <div class="card-body">
     <div class="row">
       <div class="col-md-6">
-        <h6>Shipping Info</h6>
+        <h6>{{ $order->pickupLocation ? 'Pickup Info' : 'Shipping Info' }}</h6>
         <div><strong>Name:</strong> {{ $order->full_name }}</div>
         <div><strong>Phone:</strong> {{ $order->phone }}</div>
-        <div><strong>Address:</strong> {{ $order->address_line }}</div>
-        <div><strong>City:</strong> {{ $order->city }}</div>
-        <div><strong>Country:</strong> {{ $order->country }}</div>
+
+        @if($order->pickupLocation)
+          <div class="alert alert-info mt-2 mb-0 py-2 px-3">
+            <div class="fw-semibold">{{ $order->pickupLocation->name }}</div>
+            <div class="small">{{ $order->pickupLocation->address }}@if($order->pickupLocation->city), {{ $order->pickupLocation->city }}@endif</div>
+            @if($order->pickupLocation->opening_hours)
+              <div class="small text-muted">{{ $order->pickupLocation->opening_hours }}</div>
+            @endif
+            @if($order->pickupLocation->phone)
+              <div class="small text-muted">Tel: {{ $order->pickupLocation->phone }}</div>
+            @endif
+          </div>
+        @else
+          <div><strong>Address:</strong> {{ $order->address_line }}</div>
+          <div><strong>City:</strong> {{ $order->city }}</div>
+          <div><strong>Country:</strong> {{ $order->country }}</div>
+        @endif
       </div>
       <div class="col-md-6 text-md-end">
         <h6>Order Summary</h6>
@@ -28,8 +42,9 @@
           </div>
         @endif
 
-        <div><strong>Shipping:</strong> ${{ number_format($order->shipping_fee,2) }}</div>
+        <div><strong>Shipping:</strong> ${{ number_format($order->shipping_fee,2) }}@if($order->deliveryMethod) ({{ $order->deliveryMethod->name }})@endif</div>
         <div class="fs-5"><strong>Total:</strong> ${{ number_format($order->total,2) }}</div>
+        <div class="text-muted small">≈ {{ \App\Support\Currency::formatKhr($order->total) }}</div>
       </div>
     </div>
 

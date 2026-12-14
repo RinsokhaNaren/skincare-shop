@@ -43,9 +43,12 @@
         <hr>
 
         {{-- TOTAL --}}
-        <div class="d-flex justify-content-between">
+        <div class="d-flex justify-content-between align-items-center">
           <strong>Total</strong>
-          <strong>${{ number_format($order->total, 2) }}</strong>
+          <div class="text-end">
+            <strong>${{ number_format($order->total, 2) }}</strong>
+            <div class="text-muted small">≈ {{ \App\Support\Currency::formatKhr($order->total) }}</div>
+          </div>
         </div>
 
         {{-- ACTIONS --}}

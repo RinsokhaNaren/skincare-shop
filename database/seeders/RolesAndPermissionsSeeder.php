@@ -15,23 +15,35 @@ class RolesAndPermissionsSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         // ✅ Permissions (professional ecommerce style)
+        // NOTE: these names must match the `permission:` middleware strings used in routes/web.php.
         $permissions = [
             // Products
             'products.view', 'products.create', 'products.edit', 'products.delete',
             // Categories
             'categories.view', 'categories.create', 'categories.edit', 'categories.delete',
             // Orders
-            'orders.view', 'orders.update_status', 'orders.cancel',
+            'orders.view', 'orders.edit', 'orders.update_status', 'orders.cancel',
             // Coupons
             'coupons.view', 'coupons.create', 'coupons.edit', 'coupons.delete',
             // Users
             'users.view', 'users.edit_role', 'users.edit_permission',
             // Reviews
-            'reviews.view', 'reviews.approve', 'reviews.delete',
+            'reviews.view', 'reviews.edit', 'reviews.approve', 'reviews.delete',
+            // Banners
+            'banners.view', 'banners.edit',
+            // Audit logs
+            'audit.view',
             // Dashboard
             'dashboard.view',
             //blogs
             'blog.view', 'blog.create', 'blog.edit', 'blog.delete',
+            // Checkout configuration & store settings — admin-only by default
+            // (not granted to employee below), since these control payment
+            // account numbers, shipping fees, and the USD→KHR exchange rate.
+            'delivery-methods.view', 'delivery-methods.edit',
+            'payment-methods.view', 'payment-methods.edit',
+            'pickup-locations.view', 'pickup-locations.edit',
+            'settings.view', 'settings.edit',
         ];
 
         foreach ($permissions as $p) {
@@ -50,9 +62,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'dashboard.view',
             'products.view', 'products.create', 'products.edit',
             'categories.view', 'categories.create', 'categories.edit',
-            'orders.view', 'orders.update_status',
+            'orders.view', 'orders.edit', 'orders.update_status', 'orders.cancel',
             'coupons.view',
-            'reviews.view', 'reviews.approve',
+            'reviews.view', 'reviews.edit', 'reviews.approve',
             'users.view',
         ]);
 

@@ -14,6 +14,16 @@ class DeliveryMethod extends Model
         'coverage',
         'logo_path',
         'is_active',
+        'is_pickup',
         'sort_order',
     ];
+
+    protected $casts = [
+        'is_pickup' => 'boolean',
+    ];
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

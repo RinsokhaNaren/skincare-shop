@@ -20,34 +20,43 @@
     <div class="carousel-inner rounded-4 overflow-hidden">
       @foreach($banners as $i => $b)
         <div class="carousel-item {{ $i === 0 ? 'active' : '' }}">
-          <picture>
-            @if($b->image_mobile_path)
-              <source media="(max-width: 768px)" srcset="{{ asset('storage/'.$b->image_mobile_path) }}">
-            @endif
-            <img src="{{ asset('storage/'.$b->image_path) }}"
-                 class="d-block w-100"
-                 style="height: 420px; object-fit: cover;"
-                 alt="{{ $b->title ?? 'Banner' }}">
-          </picture>
+          {{-- Blurred cover backdrop fills the frame; the real image sits on
+               top at object-fit:contain, so text baked into a banner image
+               is never cropped — with or without a dedicated mobile crop.
+               The whole slide links through (even with no visible button),
+               so removing the redundant caption box doesn't cost the click. --}}
+          <a href="{{ $b->button_url ?: route('products.index') }}"
+             class="store-hero-slide" style="background-image:url('{{ asset('storage/'.$b->image_path) }}');">
+            <picture>
+              @if($b->image_mobile_path)
+                <source media="(max-width: 768px)" srcset="{{ asset('storage/'.$b->image_mobile_path) }}">
+              @endif
+              <img src="{{ asset('storage/'.$b->image_path) }}"
+                   class="store-hero-img"
+                   alt="{{ $b->title ?? 'Banner' }}">
+            </picture>
+          </a>
 
-          {{-- Overlay caption --}}
-          <div class="carousel-caption text-start">
-            @if($b->title)
-              <h2 class="fw-bold">{{ $b->title }}</h2>
-            @endif
-            @if($b->subtitle)
-              <p class="d-none d-md-block mb-3">{{ $b->subtitle }}</p>
-            @endif
-
-            @if($b->button_url)
-              <a class="btn btn-dark"
-                 href="{{ $b->button_url }}">
-                 {{ $b->button_text ?? 'Shop Now' }}
-              </a>
-            @else
-              <a class="btn btn-dark" href="{{ route('products.index') }}">Shop Now</a>
-            @endif
-          </div>
+          {{-- Overlay caption — only shown when the banner actually has HTML
+               text/CTA set. Most banners bake their message into the image
+               itself, so forcing a caption box (and an auto "Shop Now"
+               button) on every slide just duplicated what's already on the
+               photo. --}}
+          @if($b->title || $b->subtitle || $b->button_url)
+            <div class="carousel-caption text-start">
+              @if($b->title)
+                <h2 class="fw-bold">{{ $b->title }}</h2>
+              @endif
+              @if($b->subtitle)
+                <p class="d-none d-md-block mb-3">{{ $b->subtitle }}</p>
+              @endif
+              @if($b->button_url)
+                <a class="btn btn-dark" href="{{ $b->button_url }}">
+                  {{ $b->button_text ?? 'Shop Now' }}
+                </a>
+              @endif
+            </div>
+          @endif
         </div>
       @endforeach
     </div>
@@ -70,12 +79,39 @@
   @endphp
   <div class="store-hero mb-4 d-flex align-items-center p-4 p-md-5" style="background-image:url('{{ $heroImage }}')">
     <div class="store-hero-content">
-      <h1 class="display-6 fw-bold mb-2">Skincare Shop</h1>
+      <h1 class="display-6 fw-bold mb-2">BN Cosmetic</h1>
       <p class="lead mb-4">Curated cleansers, serums, moisturizers, and SPF for everyday routines.</p>
       <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-light" href="{{ route('products.index') }}">Shop Now</a>
-        <a class="btn btn-outline-light" href="{{ route('products.index', ['in_stock' => 1]) }}">In Stock</a>
+        <a class="btn btn-light" href="{{ route('products.index') }}">{{ __('store.home_shop_now') }}</a>
+        <a class="btn btn-outline-light" href="{{ route('products.index', ['in_stock' => 1]) }}">{{ __('store.home_in_stock') }}</a>
       </div>
+    </div>
+  </div>
+@endif
+
+{{-- SHOP BY CATEGORY --}}
+@if(isset($categories) && $categories->count())
+  <div class="mb-4">
+    <h4 class="fw-bold mb-3">{{ __('store.home_shop_by_category') }}</h4>
+    <div class="row g-3">
+      @foreach($categories as $c)
+        <div class="col-6 col-md-3 col-lg-2">
+          <a href="{{ route('products.index', ['category' => $c->slug]) }}" class="text-decoration-none text-dark">
+            <div class="card h-100 text-center border-0 shadow-sm">
+              @if($c->image_path)
+                <img src="{{ asset('storage/'.$c->image_path) }}" class="card-img-top" style="height:90px;object-fit:cover;" alt="{{ $c->name }}">
+              @else
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height:90px;">
+                  <span class="text-muted small">{{ $c->name }}</span>
+                </div>
+              @endif
+              <div class="card-body p-2">
+                <div class="small fw-semibold">{{ $c->name }}</div>
+              </div>
+            </div>
+          </a>
+        </div>
+      @endforeach
     </div>
   </div>
 @endif
@@ -83,95 +119,36 @@
 {{-- FEATURED HEADER --}}
 <div class="d-flex justify-content-between align-items-end mb-2">
   <div>
-    <h4 class="mb-0 fw-bold">Featured</h4>
+    <h4 class="mb-0 fw-bold">{{ __('store.home_featured') }}</h4>
     <div class="soft-muted small">Popular products customers love</div>
   </div>
-  <a class="text-decoration-none fw-semibold" href="{{ route('products.index') }}">View all</a>
+  <a class="text-decoration-none fw-semibold" href="{{ route('products.index') }}">{{ __('store.home_view_all') }}</a>
 </div>
 
 {{-- PRODUCTS GRID --}}
 <div class="row g-3 g-md-4">
   @foreach($featured as $p)
-    @php
-      $hasVariants = ($p->variants_count ?? 0) > 0;
-
-      $avg = $p->approved_reviews_avg_rating !== null ? round((float)$p->approved_reviews_avg_rating, 1) : 0;
-      $cnt = (int)($p->approved_reviews_count ?? 0);
-
-      $isNew = $p->created_at && $p->created_at->gt(now()->subDays(7));
-    @endphp
-
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-      <div class="card h-100">
-
-        {{-- IMAGE --}}
-        <a href="{{ route('products.show', $p->slug) }}" class="text-decoration-none">
-          @if($p->image_path)
-            <img src="{{ asset('storage/'.$p->image_path) }}"
-                 class="card-img-top product-img"
-                 alt="{{ $p->name }}">
-          @else
-            <div class="bg-light d-flex align-items-center justify-content-center product-img">
-              <span class="text-muted">No image</span>
-            </div>
-          @endif
-        </a>
-
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start gap-2">
-            <div class="fw-semibold">{{ $p->name }}</div>
-
-            <div class="d-flex gap-1 flex-wrap justify-content-end">
-              @if($isNew)
-                <span class="badge bg-warning text-dark">New</span>
-              @endif
-
-              @if($hasVariants)
-                <span class="badge bg-primary">Options</span>
-              @else
-                <span class="badge {{ $p->stock > 0 ? 'bg-success' : 'bg-secondary' }}">
-                  {{ $p->stock > 0 ? 'In stock' : 'Out' }}
-                </span>
-              @endif
-            </div>
-          </div>
-
-          <div class="small text-muted mt-1">
-            @if($cnt > 0)
-              {{ $avg }}/5 <span class="soft-muted">({{ $cnt }} reviews)</span>
-            @else
-              No reviews
-            @endif
-          </div>
-
-          <div class="mt-2 fw-bold fs-5">${{ number_format($p->price,2) }}</div>
-        </div>
-
-        <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
-          <div class="d-grid gap-2">
-            <a href="{{ route('products.show', $p->slug) }}" class="btn btn-outline-dark btn-sm">
-              View
-            </a>
-
-            @if($hasVariants)
-              <a href="{{ route('products.show', $p->slug) }}" class="btn btn-dark btn-sm">
-                Choose options
-              </a>
-            @else
-              <form method="POST" action="{{ route('cart.add', $p) }}">
-                @csrf
-                <input type="hidden" name="qty" value="1">
-                <button class="btn btn-dark btn-sm w-100" {{ $p->stock == 0 ? 'disabled' : '' }}>
-                  {{ $p->stock == 0 ? 'Out of stock' : 'Add to cart' }}
-                </button>
-              </form>
-            @endif
-          </div>
-        </div>
-
-      </div>
-    </div>
+    @include('store.partials._product-card', ['p' => $p])
   @endforeach
 </div>
+
+{{-- LATEST FROM THE BLOG --}}
+@if(isset($latestPosts) && $latestPosts->count())
+  <div class="d-flex justify-content-between align-items-end mb-2 mt-5">
+    <div>
+      <h4 class="mb-0 fw-bold">{{ __('store.home_blog_title') }}</h4>
+      <div class="soft-muted small">{{ __('store.home_blog_subtitle') }}</div>
+    </div>
+    <a class="text-decoration-none fw-semibold" href="{{ route('blog.index') }}">{{ __('store.home_view_all') }}</a>
+  </div>
+
+  <div class="row g-3 g-md-4">
+    @foreach($latestPosts as $p)
+      <div class="col-12 col-sm-6 col-lg-4">
+        @include('store.partials._blog-card', ['p' => $p])
+      </div>
+    @endforeach
+  </div>
+@endif
 
 @endsection

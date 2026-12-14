@@ -51,6 +51,52 @@ body{
   object-fit: cover;
 }
 
+/* ==============================
+   BRAND LOGO (wordmark)
+============================== */
+.brand-mark{
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1;
+}
+.brand-badge{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--brand), var(--accent));
+  color: #fff;
+  font-weight: 800;
+  font-size: .8rem;
+  letter-spacing: .01em;
+  flex-shrink: 0;
+}
+.brand-word{
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: .01em;
+  color: var(--brand);
+}
+.brand-suffix{
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: .3rem;
+}
+
+.brand-mark-lg .brand-badge{ width: 48px; height: 48px; border-radius: 13px; font-size: 1.1rem; }
+.brand-mark-lg .brand-word{ font-size: 1.6rem; }
+
+.brand-mark-sm .brand-badge{ width: 26px; height: 26px; border-radius: 7px; font-size: .68rem; }
+.brand-mark-sm .brand-word{ font-size: .95rem; }
+
+/* On dark surfaces (admin topbar), invert the badge and lighten the word */
+.admin-topbar .brand-badge{ background: #fff; color: var(--brand); }
+.admin-topbar .brand-word{ color: #fff; }
+.admin-topbar .brand-suffix{ color: rgba(255,255,255,.65); }
+
 .store-navbar{
   background: rgba(255,255,255,.96);
   box-shadow: 0 8px 24px rgba(16,24,40,.08);
@@ -87,6 +133,40 @@ body{
   z-index: 1;
   color: #fff;
   max-width: 620px;
+}
+
+/* Homepage hero carousel slide — a blurred cover backdrop fills the frame,
+   and the real banner image sits on top at object-fit:contain, so a banner
+   with marketing text baked into the photo never gets cropped at any
+   viewport width, whether or not a dedicated mobile crop was uploaded. */
+.store-hero-slide{
+  display: block;
+  position: relative;
+  height: 420px;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+.store-hero-slide::before{
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background: inherit;
+  background-size: cover;
+  background-position: center;
+  filter: blur(26px) brightness(.82);
+  transform: scale(1.1);
+}
+.store-hero-img{
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 768px){
+  .store-hero-slide{ height: 280px; }
 }
 
 /* Blog banner caption (carousel) */
@@ -145,6 +225,76 @@ body{
 }
 .kpi-icon.pink{ background: rgba(236,72,153,.12); color: var(--accent); }
 .kpi-icon.gray{ background: rgba(17,24,39,.07); color: #111827; }
+.kpi-icon.blue{ background: rgba(37,99,235,.12); color:#2563eb; }
+.kpi-icon.amber{ background: rgba(217,119,6,.14); color:#b45309; }
+.kpi-icon.danger{ background: rgba(220,38,38,.12); color:#dc2626; }
+
+/* Dashboard: rate chip, quick links, KPI cards, breakdown bars */
+.rate-chip{
+  display:inline-flex; align-items:center; gap:6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15,118,110,.1);
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 600;
+}
+.rate-chip i{ font-size: 14px; }
+
+.quick-links{ display:flex; flex-wrap:wrap; gap:8px; }
+.quick-link{
+  display:inline-flex; align-items:center; gap:6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid rgba(17,24,39,.08);
+  color:#111827;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration:none;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.quick-link:hover{
+  color: var(--accent);
+  border-color: rgba(194,65,12,.3);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.quick-link i{ font-size: 15px; color: var(--accent); }
+
+.kpi-card .card-body{ padding: 18px 20px; }
+.kpi-card .kpi-icon{ margin-bottom: 10px; font-size: 18px; }
+.kpi-value{ font-size: 26px; font-weight: 700; line-height:1.15; color:#111827; }
+.kpi-label{ font-size: 13px; color: var(--muted); margin-top:2px; }
+.kpi-sub{ font-size: 12px; color: var(--muted); margin-top:2px; }
+
+.breakdown-row{ margin-bottom: 12px; }
+.breakdown-row:last-child{ margin-bottom: 0; }
+.breakdown-bar{
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(17,24,39,.06);
+  overflow:hidden;
+}
+.breakdown-bar span{ display:block; height:100%; border-radius: 999px; background: var(--accent); }
+.breakdown-bar-mint span{ background: var(--mint); }
+
+/* Dashboard: recent activity feed */
+.activity-feed{ position:relative; }
+.activity-row{
+  display:flex;
+  gap:12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(17,24,39,.05);
+}
+.activity-row:last-child{ border-bottom:none; padding-bottom:0; }
+.activity-dot{
+  width:8px; height:8px;
+  border-radius:999px;
+  background: var(--accent);
+  margin-top:6px;
+  flex-shrink:0;
+}
 
 /* Admin card variant */
 .admin-card{
@@ -262,4 +412,79 @@ body{
     display:none;
   }
   .sidebar-backdrop.show{ display:block; }
+}
+
+/* ==============================
+   AUTH PAGES (login / register)
+   Full-bleed brand gradient, no card — form fields float directly on it.
+============================== */
+.auth-shell{
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.25rem;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 50%, var(--accent) 150%);
+}
+
+.auth-blob{
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.auth-blob-1{ width:460px; height:460px; background: var(--accent); opacity:.28; top:-160px; right:-140px; }
+.auth-blob-2{ width:420px; height:420px; background: var(--mint); opacity:.28; bottom:-180px; left:-140px; }
+.auth-blob-3{ width:260px; height:260px; background:#fff; opacity:.06; top:55%; left:62%; }
+
+.auth-center{ position: relative; z-index: 1; width: 100%; max-width: 408px; }
+
+.auth-logo-link{ text-decoration: none; }
+.auth-logo-link .brand-badge{ background:#fff; color: var(--brand); }
+.auth-logo-link .brand-word{ color:#fff; }
+
+.auth-title{ color:#fff; font-size: 1.7rem; font-weight: 700; margin-bottom: .25rem; }
+.auth-subtitle{ color: rgba(255,255,255,.72); margin-bottom: 1.85rem; }
+
+.auth-center .form-label{ color: rgba(255,255,255,.92); font-weight: 500; font-size: .88rem; margin-bottom: .35rem; }
+.auth-center .form-check-label{ color: rgba(255,255,255,.82); }
+.auth-center .text-muted{ color: rgba(255,255,255,.65) !important; }
+
+.auth-center a{ color: #fff; }
+.auth-center a.fw-semibold{ text-decoration: underline; }
+.auth-center a:hover{ color: #fff; opacity: .85; }
+.auth-link-muted{ color: rgba(255,255,255,.65) !important; }
+
+.auth-center .input-group-text,
+.auth-center .form-control{
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.3);
+  color: #fff;
+}
+.auth-center .input-group-text{ border-right: 0; color: rgba(255,255,255,.75); }
+.auth-center .input-group .form-control{ border-left: 0; }
+.auth-center .form-control::placeholder{ color: rgba(255,255,255,.5); }
+.auth-center .form-control:focus{ background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); box-shadow: none; color: #fff; }
+.auth-center .input-group:focus-within{ box-shadow: 0 0 0 .2rem rgba(255,255,255,.15); border-radius: 10px; }
+.auth-center .input-group:focus-within .input-group-text,
+.auth-center .input-group:focus-within .form-control{ border-color: rgba(255,255,255,.65); }
+.auth-center .form-check-input{ background-color: rgba(255,255,255,.1); border-color: rgba(255,255,255,.4); }
+.auth-center .form-check-input:checked{ background-color: #fff; border-color: #fff; }
+.auth-center .form-check-input:checked[type="checkbox"]{ background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23101418'%3e%3cpath d='M6 10l3 3 6-6' stroke='%23101418' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e"); }
+
+.btn-auth{
+  background: #fff;
+  color: var(--brand);
+  border: none;
+  font-weight: 600;
+  padding: .72rem 1rem;
+  border-radius: 10px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn-auth:hover{
+  color: var(--brand);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
 }

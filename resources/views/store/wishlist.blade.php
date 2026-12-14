@@ -22,7 +22,7 @@
             <h6 class="card-title">{{ $p->name }}</h6>
 
             <div class="d-flex justify-content-between">
-              <span>${{ number_format($p->price,2) }}</span>
+              <x-price :amount="$p->price" :khr="false" />
               <span class="badge {{ $p->stock>0?'bg-success':'bg-secondary' }}">
                 {{ $p->stock>0?'In stock':'Out' }}
               </span>

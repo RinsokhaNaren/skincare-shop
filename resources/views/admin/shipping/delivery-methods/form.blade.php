@@ -41,6 +41,13 @@
         <input class="form-check-input" type="checkbox" name="is_active" value="1" id="isActive" @checked(old('is_active', $deliveryMethod->is_active ?? true))>
         <label class="form-check-label" for="isActive">Active</label>
       </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="is_pickup" value="1" id="isPickup" @checked(old('is_pickup', $deliveryMethod->is_pickup ?? false))>
+        <label class="form-check-label" for="isPickup">This is a pickup method — customer must choose a branch at checkout</label>
+      </div>
+      <div class="form-text">
+        Manage the list of branches customers can choose from under <a href="{{ route('admin.pickup-locations.index') }}">Pickup Locations</a>.
+      </div>
     </div>
     <div class="col-12">
       <button class="btn btn-dark">Save</button>

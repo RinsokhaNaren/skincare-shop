@@ -3,14 +3,14 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
   <div>
-    <h3 class="mb-0 fw-bold">Your Cart</h3>
-    <div class="soft-muted">Review items before checkout</div>
+    <h3 class="mb-0 fw-bold">{{ __('store.cart_title') }}</h3>
+    <div class="soft-muted">{{ __('store.cart_subtitle') }}</div>
   </div>
-  <a href="{{ route('products.index') }}" class="btn btn-outline-dark">Continue shopping</a>
+  <a href="{{ route('products.index') }}" class="btn btn-outline-dark">{{ __('store.cart_continue_shopping') }}</a>
 </div>
 
 @if(empty($cart))
-  <div class="alert alert-info">Cart is empty.</div>
+  <div class="alert alert-info">{{ __('store.cart_empty') }}</div>
 @else
   <div class="card">
     <div class="card-body">
@@ -18,10 +18,10 @@
         <table class="table align-middle">
           <thead>
             <tr>
-              <th>Product</th>
-              <th class="text-end">Price</th>
-              <th width="190">Qty</th>
-              <th class="text-end">Total</th>
+              <th>{{ __('store.cart_product') }}</th>
+              <th class="text-end">{{ __('store.cart_price') }}</th>
+              <th width="190">{{ __('store.cart_qty') }}</th>
+              <th class="text-end">{{ __('store.cart_total') }}</th>
               <th></th>
             </tr>
           </thead>
@@ -45,22 +45,22 @@
                 </div>
               </td>
 
-              <td class="text-end">${{ number_format($item['price'],2) }}</td>
+              <td class="text-end"><x-price :amount="$item['price']" /></td>
 
               <td>
                 <form method="POST" action="{{ route('cart.update', $key) }}" class="d-flex gap-2">
                   @csrf
                   <input type="number" name="qty" value="{{ $item['qty'] }}" min="1" class="form-control form-control-sm" style="max-width:90px">
-                  <button class="btn btn-outline-dark btn-sm">Update</button>
+                  <button class="btn btn-outline-dark btn-sm">{{ __('store.cart_update') }}</button>
                 </form>
               </td>
 
-              <td class="text-end fw-semibold">${{ number_format($line,2) }}</td>
+              <td class="text-end fw-semibold"><x-price :amount="$line" /></td>
 
               <td class="text-end">
                 <form method="POST" action="{{ route('cart.remove', $key) }}">
                   @csrf
-                  <button class="btn btn-outline-danger btn-sm">Remove</button>
+                  <button class="btn btn-outline-danger btn-sm">{{ __('store.cart_remove') }}</button>
                 </form>
               </td>
             </tr>
@@ -72,12 +72,13 @@
       <div class="d-flex justify-content-between align-items-center mt-2">
         <form method="POST" action="{{ route('cart.clear') }}">
           @csrf
-          <button class="btn btn-outline-secondary">Clear cart</button>
+          <button class="btn btn-outline-secondary">{{ __('store.cart_clear') }}</button>
         </form>
 
         <div class="text-end">
-          <div class="fs-5 fw-bold">Subtotal: ${{ number_format($subtotal,2) }}</div>
-          <a href="{{ route('checkout.form') }}" class="btn btn-dark mt-2">Checkout</a>
+          <div class="fs-5 fw-bold">{{ __('store.cart_subtotal') }}: ${{ number_format($subtotal,2) }}</div>
+          <div class="text-muted small">≈ {{ \App\Support\Currency::formatKhr($subtotal) }}</div>
+          <a href="{{ route('checkout.form') }}" class="btn btn-dark mt-2">{{ __('store.cart_checkout') }}</a>
         </div>
       </div>
     </div>

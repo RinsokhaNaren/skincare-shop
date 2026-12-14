@@ -3,13 +3,34 @@
 @section('content')
 <div class="row g-4">
   <div class="col-md-5">
-    <div class="card">
-      @if($product->image_path)
-        <img src="{{ asset('storage/'.$product->image_path) }}" class="img-fluid rounded-4" style="object-fit:cover;">
-      @else
+    @php $gallery = $product->galleryPaths(); @endphp
+    @if($gallery->isEmpty())
+      <div class="card">
         <div class="bg-light rounded-4 p-5 text-center">No Image</div>
-      @endif
-    </div>
+      </div>
+    @else
+      <div class="product-gallery" data-product-gallery>
+        <div class="product-gallery-main" data-gallery-main>
+          <img src="{{ asset('storage/'.$gallery->first()) }}" alt="{{ $product->name }}" data-gallery-image>
+          <span class="product-gallery-zoom-hint"><i class="bi bi-zoom-in"></i> Click to zoom</span>
+        </div>
+
+        @if($gallery->count() > 1)
+          <div class="product-gallery-thumbs">
+            @foreach($gallery as $i => $path)
+              <button type="button" class="product-gallery-thumb {{ $i === 0 ? 'active' : '' }}" data-gallery-thumb data-src="{{ asset('storage/'.$path) }}">
+                <img src="{{ asset('storage/'.$path) }}" alt="{{ $product->name }} {{ $i + 1 }}">
+              </button>
+            @endforeach
+          </div>
+        @endif
+      </div>
+
+      {{-- Lightbox: full-size zoom on click, closes on click/Esc --}}
+      <div class="product-gallery-lightbox" data-gallery-lightbox>
+        <img src="" alt="" data-gallery-lightbox-image>
+      </div>
+    @endif
   </div>
 
   <div class="col-md-7">
@@ -21,7 +42,7 @@
       <span class="soft-muted">({{ $reviewsCount }} reviews)</span>
     </div>
 
-    <div class="fs-3 fw-bold mb-3">${{ number_format($product->price, 2) }}</div>
+    <x-price :amount="$product->price" class="fs-3 fw-bold mb-3 d-block" />
 
     <p class="soft-muted">{{ $product->description }}</p>
 
@@ -47,7 +68,7 @@
                 <option value="">-- Select --</option>
                 @foreach($product->variants as $v)
                   <option value="{{ $v->id }}" @disabled($v->stock == 0)>
-                    {{ $v->name }} — ${{ number_format($v->price,2) }} (Stock: {{ $v->stock }})
+                    {{ $v->name }} — ${{ number_format($v->price,2) }} / {{ \App\Support\Currency::formatKhr($v->price) }} (Stock: {{ $v->stock }})
                   </option>
                 @endforeach
               </select>
@@ -66,10 +87,14 @@
         @auth
           <form method="POST" action="{{ route('wishlist.toggle', $product) }}" class="mt-2">
             @csrf
-            <button class="btn btn-outline-danger w-100">❤ Wishlist</button>
+            <button class="btn btn-outline-dark w-100">
+              <i class="bi bi-heart me-1"></i> Wishlist
+            </button>
           </form>
         @else
-          <a class="btn btn-outline-danger w-100 mt-2" href="{{ route('login') }}">❤ Login to wishlist</a>
+          <a class="btn btn-outline-dark w-100 mt-2" href="{{ route('login') }}">
+            <i class="bi bi-heart me-1"></i> Login to wishlist
+          </a>
         @endauth
       </div>
     </div>
@@ -127,4 +152,118 @@
     </div>
   @endforeach
 @endif
+
+@if($related->count())
+  <hr class="my-4">
+  <h4 class="fw-bold mb-3">{{ __('store.product_related') }}</h4>
+  <div class="row g-3 g-md-4">
+    @foreach($related as $p)
+      @include('store.partials._product-card', ['p' => $p])
+    @endforeach
+  </div>
+@endif
+
+@push('scripts')
+<style>
+  .product-gallery-main{
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #f5f6f8;
+    aspect-ratio: 1;
+    cursor: zoom-in;
+  }
+  .product-gallery-main img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .25s ease;
+  }
+  /* Hover-zoom on desktop pointers only — avoids sticky zoom on touch taps */
+  @media (hover:hover) and (pointer:fine){
+    .product-gallery-main:hover img{ transform: scale(1.5); }
+  }
+  .product-gallery-zoom-hint{
+    position: absolute;
+    right: .75rem;
+    bottom: .75rem;
+    background: rgba(16,20,24,.72);
+    color: #fff;
+    font-size: .75rem;
+    padding: .3rem .6rem;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .product-gallery-thumbs{
+    display: flex;
+    gap: .5rem;
+    margin-top: .75rem;
+    flex-wrap: wrap;
+  }
+  .product-gallery-thumb{
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border-radius: .6rem;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: none;
+    flex-shrink: 0;
+  }
+  .product-gallery-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .product-gallery-thumb.active{ border-color: var(--accent, #c2410c); }
+
+  .product-gallery-lightbox{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16,20,24,.92);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+    padding: 2rem;
+  }
+  .product-gallery-lightbox.show{ display: flex; }
+  .product-gallery-lightbox img{
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: .5rem;
+  }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const gallery = document.querySelector('[data-product-gallery]');
+  if (!gallery) return;
+
+  const mainImg = gallery.querySelector('[data-gallery-image]');
+  const mainWrap = gallery.querySelector('[data-gallery-main]');
+  const thumbs = gallery.querySelectorAll('[data-gallery-thumb]');
+  const lightbox = document.querySelector('[data-gallery-lightbox]');
+  const lightboxImg = lightbox?.querySelector('[data-gallery-lightbox-image]');
+
+  thumbs.forEach((thumb) => {
+    thumb.addEventListener('click', () => {
+      thumbs.forEach((t) => t.classList.remove('active'));
+      thumb.classList.add('active');
+      mainImg.src = thumb.dataset.src;
+    });
+  });
+
+  if (mainWrap && lightbox && lightboxImg) {
+    mainWrap.addEventListener('click', () => {
+      lightboxImg.src = mainImg.src;
+      lightboxImg.alt = mainImg.alt;
+      lightbox.classList.add('show');
+    });
+    lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lightbox.classList.remove('show');
+    });
+  }
+});
+</script>
+@endpush
 @endsection

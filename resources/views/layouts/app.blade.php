@@ -1,15 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ config('app.name','Cosmetic Store') }}</title>
+  <title>{{ config('app.name','BN Cosmetic') }}</title>
 
   @vite(['resources/css/app.css','resources/js/app.js'])
+
+  @if(app()->getLocale() === 'km')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  @endif
 
   <style>
     body { display:flex; flex-direction:column; min-height:100vh; }
     main { flex:1; }
+    :lang(km) { font-family: 'Kantumruy Pro', sans-serif; }
   </style>
 </head>
 
@@ -23,8 +29,8 @@
   <div class="container-xxl">
 
     {{-- Brand --}}
-    <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ route('home') }}">
-      <span>Skincare Shop</span>
+    <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
+      <x-brand-logo />
     </a>
 
     {{-- Mobile toggle --}}
@@ -43,23 +49,41 @@
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
           <a class="nav-link @if(request()->routeIs('products.*')) active @endif"
-             href="{{ route('products.index') }}">Shop</a>
+             href="{{ route('products.index') }}">{{ __('store.nav_shop') }}</a>
         </li>
 
         <li class="nav-item">
           <a class="nav-link @if(request()->routeIs('blog.*')) active @endif"
-             href="{{ route('blog.index') }}">Blog</a>
+             href="{{ route('blog.index') }}">{{ __('store.nav_blog') }}</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link @if(request()->routeIs('contact.*')) active @endif"
+             href="{{ route('contact.show') }}">{{ __('store.nav_contact') }}</a>
         </li>
       </ul>
 
+      {{-- SEARCH --}}
+      <form method="GET" action="{{ route('products.index') }}" class="d-flex mx-lg-3 my-2 my-lg-0" style="max-width:280px;">
+        <input type="search" name="search" class="form-control form-control-sm" aria-label="{{ __('store.nav_search_placeholder') }}" placeholder="{{ __('store.nav_search_placeholder') }}" value="{{ request('search') }}">
+      </form>
+
       {{-- RIGHT --}}
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
+
+        {{-- Language switcher --}}
+        <li class="nav-item">
+          <a class="nav-link {{ app()->getLocale()==='en' ? 'fw-bold' : '' }}" href="{{ route('lang.switch', 'en') }}">EN</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{ app()->getLocale()==='km' ? 'fw-bold' : '' }}" href="{{ route('lang.switch', 'km') }}">KM</a>
+        </li>
 
         {{-- Cart always visible --}}
         <li class="nav-item">
           <a class="nav-link position-relative @if(request()->routeIs('cart.*')) active @endif"
              href="{{ route('cart.index') }}">
-            Cart
+            {{ __('store.nav_cart') }}
             @if($cartCount > 0)
               <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
                 {{ $cartCount }}
@@ -69,39 +93,52 @@
         </li>
 
         @auth
-          <li class="nav-item">
-            <a class="nav-link @if(request()->routeIs('wishlist.*')) active @endif"
-               href="{{ route('wishlist.index') }}">Wishlist</a>
-          </li>
-
-          <li class="nav-item">
-            <a class="nav-link @if(request()->routeIs('orders.*')) active @endif"
-               href="{{ route('orders.mine') }}">My Orders</a>
-          </li>
-
           {{-- Admin/Employee --}}
           @if(in_array(auth()->user()->role, ['admin','employee']))
             <li class="nav-item">
               <a class="nav-link @if(request()->routeIs('admin.*')) active @endif"
-                 href="{{ route('admin.dashboard') }}">Admin</a>
+                 href="{{ route('admin.dashboard') }}">{{ __('store.nav_admin') }}</a>
             </li>
           @endif
 
-          <li class="nav-item ms-lg-2">
-            <form method="POST" action="{{ route('logout') }}">
-              @csrf
-              <button class="btn btn-outline-dark btn-sm">Logout</button>
-            </form>
+          {{-- Account dropdown --}}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 @if(request()->routeIs('account.*','orders.*','wishlist.*')) active @endif"
+               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              @if(auth()->user()->avatar_path)
+                <img src="{{ asset('storage/'.auth()->user()->avatar_path) }}" alt="{{ auth()->user()->name }}"
+                     class="rounded-circle" style="width:26px;height:26px;object-fit:cover;">
+              @else
+                <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold"
+                      style="width:26px;height:26px;background:var(--brand,#101418);color:#fff;font-size:.7rem;">
+                  {{ auth()->user()->initials() }}
+                </span>
+              @endif
+              <span class="d-none d-xl-inline">{{ auth()->user()->name }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ route('account.profile') }}"><i class="bi bi-person me-2"></i>{{ __('store.account_nav_profile') }}</a></li>
+              <li><a class="dropdown-item" href="{{ route('orders.mine') }}"><i class="bi bi-receipt me-2"></i>{{ __('store.nav_my_orders') }}</a></li>
+              <li><a class="dropdown-item" href="{{ route('wishlist.index') }}"><i class="bi bi-heart me-2"></i>{{ __('store.nav_wishlist') }}</a></li>
+              <li><a class="dropdown-item" href="{{ route('account.address') }}"><i class="bi bi-geo-alt me-2"></i>{{ __('store.account_nav_address') }}</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="submit" class="dropdown-item">{{ __('store.nav_logout') }}</button>
+                </form>
+              </li>
+            </ul>
           </li>
         @else
           <li class="nav-item">
             <a class="nav-link @if(request()->routeIs('login')) active @endif"
-               href="{{ route('login') }}">Login</a>
+               href="{{ route('login') }}">{{ __('store.nav_login') }}</a>
           </li>
 
           <li class="nav-item ms-lg-2">
             <a class="btn btn-dark btn-sm @if(request()->routeIs('register')) active @endif"
-               href="{{ route('register') }}">Register</a>
+               href="{{ route('register') }}">{{ __('store.nav_register') }}</a>
           </li>
         @endauth
 
@@ -138,16 +175,73 @@
   @yield('content')
 </main>
 
-<footer class="py-4 mt-auto bg-white border-top">
-  <div class="container-xxl d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
-    <span>© {{ date('Y') }} <strong>Skincare Shop</strong>. All rights reserved.</span>
-    <div class="d-flex gap-3">
-      <span>Secure checkout</span>
-      <span>Fresh stock</span>
-      <span>Order tracking</span>
+<footer class="site-footer mt-auto bg-white border-top">
+  <div class="container-xxl py-5">
+    <div class="row g-4">
+
+      {{-- Brand --}}
+      <div class="col-6 col-lg-4">
+        <div class="mb-2"><x-brand-logo /></div>
+        <p class="small soft-muted mb-3" style="max-width:320px;">{{ __('store.footer_tagline') }}</p>
+        <div class="d-flex gap-3 small soft-muted flex-wrap">
+          <span><i class="bi bi-shield-check me-1"></i>{{ __('store.footer_secure_checkout') }}</span>
+          <span><i class="bi bi-box-seam me-1"></i>{{ __('store.footer_fresh_stock') }}</span>
+          <span><i class="bi bi-truck me-1"></i>{{ __('store.footer_order_tracking') }}</span>
+        </div>
+      </div>
+
+      {{-- Quick Links --}}
+      <div class="col-6 col-lg-2">
+        <div class="fw-semibold small text-uppercase soft-muted mb-2">{{ __('store.footer_quick_links') }}</div>
+        <ul class="list-unstyled d-grid gap-1 small">
+          <li><a href="{{ route('home') }}" class="text-decoration-none text-dark">{{ __('store.footer_home') }}</a></li>
+          <li><a href="{{ route('products.index') }}" class="text-decoration-none text-dark">{{ __('store.footer_shop') }}</a></li>
+          <li><a href="{{ route('blog.index') }}" class="text-decoration-none text-dark">{{ __('store.footer_blog') }}</a></li>
+          <li><a href="{{ route('contact.show') }}" class="text-decoration-none text-dark">{{ __('store.footer_contact') }}</a></li>
+        </ul>
+      </div>
+
+      {{-- Customer Service --}}
+      <div class="col-6 col-lg-3">
+        <div class="fw-semibold small text-uppercase soft-muted mb-2">{{ __('store.footer_customer_service') }}</div>
+        <ul class="list-unstyled d-grid gap-1 small">
+          @auth
+            <li><a href="{{ route('orders.mine') }}" class="text-decoration-none text-dark">{{ __('store.footer_my_orders') }}</a></li>
+            <li><a href="{{ route('wishlist.index') }}" class="text-decoration-none text-dark">{{ __('store.footer_wishlist') }}</a></li>
+            <li><a href="{{ route('account.profile') }}" class="text-decoration-none text-dark">{{ __('store.footer_my_account') }}</a></li>
+          @else
+            <li><a href="{{ route('login') }}" class="text-decoration-none text-dark">{{ __('store.footer_login') }}</a></li>
+          @endauth
+          <li><a href="{{ route('contact.show') }}" class="text-decoration-none text-dark">{{ __('store.footer_contact') }}</a></li>
+        </ul>
+      </div>
+
+      {{-- Contact info --}}
+      <div class="col-6 col-lg-3">
+        <div class="fw-semibold small text-uppercase soft-muted mb-2">{{ __('store.footer_contact_us') }}</div>
+        <ul class="list-unstyled d-grid gap-1 small">
+          <li><i class="bi bi-envelope me-1 soft-muted"></i><a href="mailto:{{ config('store.contact_email') }}" class="text-decoration-none text-dark">{{ config('store.contact_email') }}</a></li>
+          <li><i class="bi bi-telephone me-1 soft-muted"></i><a href="tel:{{ config('store.contact_phone') }}" class="text-decoration-none text-dark">{{ config('store.contact_phone') }}</a></li>
+          <li class="mt-1"><a href="{{ route('contact.show') }}" class="text-decoration-none">{{ __('store.footer_view_locations') }} &rarr;</a></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="border-top py-3">
+    <div class="container-xxl d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
+      <span>© {{ date('Y') }} <strong>BN Cosmetic</strong>. {{ __('store.footer_rights') }}</span>
+      <div class="d-flex gap-2">
+        <a href="{{ route('lang.switch', 'en') }}" class="text-decoration-none {{ app()->getLocale()==='en' ? 'fw-bold text-dark' : 'text-muted' }}">EN</a>
+        <span>/</span>
+        <a href="{{ route('lang.switch', 'km') }}" class="text-decoration-none {{ app()->getLocale()==='km' ? 'fw-bold text-dark' : 'text-muted' }}">KM</a>
+      </div>
     </div>
   </div>
 </footer>
+
+@stack('scripts')
 
 </body>
 </html>

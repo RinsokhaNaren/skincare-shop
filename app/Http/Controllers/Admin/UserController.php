@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
@@ -20,21 +19,25 @@ class UserController extends Controller
     public function updateRole(Request $request, User $user)
     {
         $request->validate([
-            'role' => ['required', 'in:administrator,manager,supplier,staff,customer'],
+            'role' => ['required', 'in:admin,employee,customer'],
         ]);
 
-        if (Auth::id() === $user->id && $request->role !== 'administrator') {
-            return back()->with('error', 'You cannot remove your own administrator role.');
+        // ✅ Professional protection: don't let admin demote themselves
+        if (auth()->id() === $user->id && $request->role !== 'admin') {
+            return back()->with('error', 'You cannot remove your own admin role.');
         }
 
-        if ($user->id === 1 && Auth::id() !== 1) {
-            return back()->with('error', 'You cannot change the main administrator account.');
+        // ✅ Optional: protect the first admin account (id=1) from changes
+        // If you don’t want this, you can delete this block.
+        if ($user->id === 1 && auth()->id() !== 1) {
+            return back()->with('error', 'You cannot change the main admin account.');
         }
 
-        $oldRoles = $user->getRoleNames()->values()->all();
+        $oldRoles = $user->getRoleNames()->values()->all(); // ["admin"] etc.
         $newRole = $request->role;
+
+        // ✅ Assign role (Spatie)
         $user->syncRoles([$newRole]);
-        $user->forceFill(['role' => $newRole])->save();
 
         // ✅ Audit log
         AuditLogger::log(
@@ -50,9 +53,9 @@ class UserController extends Controller
                     'email' => $user->email,
                 ],
                 'by' => [
-                    'id' => Auth::id(),
-                    'name' => Auth::user()?->name,
-                    'email' => Auth::user()?->email,
+                    'id' => auth()->id(),
+                    'name' => auth()->user()?->name,
+                    'email' => auth()->user()?->email,
                 ],
             ]
         );

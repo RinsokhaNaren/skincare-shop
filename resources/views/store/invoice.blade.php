@@ -13,7 +13,7 @@
 <div class="container py-4">
   <div class="d-flex justify-content-between align-items-center">
     <div>
-      <h3 class="mb-0">Skincare Shop</h3>
+      <h3 class="mb-0">BN Cosmetic</h3>
       <div class="text-muted">Invoice</div>
     </div>
     <div class="text-end">
@@ -27,17 +27,23 @@
     <div class="card-body">
       <div class="row">
         <div class="col-md-6">
-          <h6>Billed / Shipped To</h6>
+          <h6>{{ $order->pickupLocation ? 'Billed To / Pickup At' : 'Billed / Shipped To' }}</h6>
           <div>{{ $order->full_name }}</div>
           <div>{{ $order->phone }}</div>
-          <div>{{ $order->address_line }}</div>
-          <div>{{ $order->city }}, {{ $order->country }}</div>
+          @if($order->pickupLocation)
+            <div>{{ $order->pickupLocation->name }}</div>
+            <div>{{ $order->pickupLocation->address }}@if($order->pickupLocation->city), {{ $order->pickupLocation->city }}@endif</div>
+          @else
+            <div>{{ $order->address_line }}</div>
+            <div>{{ $order->city }}, {{ $order->country }}</div>
+          @endif
         </div>
         <div class="col-md-6 text-md-end">
           <h6>Totals</h6>
           <div>Subtotal: ${{ number_format($order->subtotal,2) }}</div>
-          <div>Shipping: ${{ number_format($order->shipping_fee,2) }}</div>
+          <div>Shipping: ${{ number_format($order->shipping_fee,2) }}@if($order->deliveryMethod) ({{ $order->deliveryMethod->name }})@endif</div>
           <div class="fs-5"><strong>Total: ${{ number_format($order->total,2) }}</strong></div>
+          <div class="text-muted small">≈ {{ \App\Support\Currency::formatKhr($order->total) }}</div>
         </div>
       </div>
 

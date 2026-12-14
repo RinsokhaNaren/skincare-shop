@@ -9,7 +9,7 @@ class InvoicePdfService
 {
     public function make(Order $order)
     {
-        $order->loadMissing('items', 'user');
+        $order->loadMissing('items', 'user', 'paymentMethod', 'deliveryMethod', 'pickupLocation');
 
         return Pdf::loadView('pdf.invoice', [
             'order' => $order

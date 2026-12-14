@@ -9,7 +9,7 @@ Your order **#{{ $order->id }}** status changed:
 - **To:** **{{ strtoupper($newStatus) }}**
 
 @component('mail::panel')
-**Payment:** {{ strtoupper($order->payment_method ?? 'N/A') }} ({{ strtoupper($order->payment_status ?? 'UNPAID') }})  
+**Payment:** {{ $order->paymentMethod->name ?? strtoupper($order->payment_method ?? 'N/A') }} ({{ strtoupper($order->payment_status ?? 'UNPAID') }})
 **Total:** ${{ number_format($order->total,2) }}
 @endcomponent
 

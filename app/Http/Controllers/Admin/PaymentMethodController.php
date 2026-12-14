@@ -24,41 +24,13 @@ class PaymentMethodController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string'],
-            'account_name' => ['nullable', 'string', 'max:120'],
-            'account_number' => ['nullable', 'string', 'max:120'],
-            'bank_name' => ['nullable', 'string', 'max:120'],
-            'instructions' => ['nullable', 'string'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'qr_code' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'is_active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $data = $this->validated($request);
 
-        $logoPath = null;
-        $qrPath = null;
-        if ($request->hasFile('logo')) {
-            $logoPath = $request->file('logo')->store('payment-methods', 'public');
-        }
-        if ($request->hasFile('qr_code')) {
-            $qrPath = $request->file('qr_code')->store('payment-methods/qr', 'public');
-        }
+        $data['slug'] = Str::slug($data['name']);
+        $data['logo_path'] = $this->storeFile($request, 'logo', 'payment-methods');
+        $data['qr_code_path'] = $this->storeFile($request, 'qr_code', 'payment-methods');
 
-        PaymentMethod::create([
-            'name' => $data['name'],
-            'slug' => Str::slug($data['name']),
-            'description' => $data['description'] ?? null,
-            'logo_path' => $logoPath,
-            'qr_code_path' => $qrPath,
-            'account_name' => $data['account_name'] ?? null,
-            'account_number' => $data['account_number'] ?? null,
-            'bank_name' => $data['bank_name'] ?? null,
-            'instructions' => $data['instructions'] ?? null,
-            'is_active' => $request->boolean('is_active', true),
-            'sort_order' => $data['sort_order'] ?? 0,
-        ]);
+        PaymentMethod::create($data);
 
         return redirect()->route('admin.payment-methods.index')->with('success', 'Payment method created.');
     }
@@ -70,48 +42,14 @@ class PaymentMethodController extends Controller
 
     public function update(Request $request, PaymentMethod $paymentMethod)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string'],
-            'account_name' => ['nullable', 'string', 'max:120'],
-            'account_number' => ['nullable', 'string', 'max:120'],
-            'bank_name' => ['nullable', 'string', 'max:120'],
-            'instructions' => ['nullable', 'string'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'qr_code' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'is_active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $data = $this->validated($request);
 
-        $logoPath = $paymentMethod->logo_path;
-        if ($request->hasFile('logo')) {
-            if ($paymentMethod->logo_path) {
-                Storage::disk('public')->delete($paymentMethod->logo_path);
-            }
-            $logoPath = $request->file('logo')->store('payment-methods', 'public');
-        }
+        $data['slug'] = Str::slug($data['name']);
 
-        $qrPath = $paymentMethod->qr_code_path;
-        if ($request->hasFile('qr_code')) {
-            if ($paymentMethod->qr_code_path) {
-                Storage::disk('public')->delete($paymentMethod->qr_code_path);
-            }
-            $qrPath = $request->file('qr_code')->store('payment-methods/qr', 'public');
-        }
+        $data['logo_path'] = $this->storeFile($request, 'logo', 'payment-methods', $paymentMethod->logo_path);
+        $data['qr_code_path'] = $this->storeFile($request, 'qr_code', 'payment-methods', $paymentMethod->qr_code_path);
 
-        $paymentMethod->update([
-            'name' => $data['name'],
-            'slug' => Str::slug($data['name']),
-            'description' => $data['description'] ?? null,
-            'logo_path' => $logoPath,
-            'qr_code_path' => $qrPath,
-            'account_name' => $data['account_name'] ?? null,
-            'account_number' => $data['account_number'] ?? null,
-            'bank_name' => $data['bank_name'] ?? null,
-            'instructions' => $data['instructions'] ?? null,
-            'is_active' => $request->boolean('is_active', true),
-            'sort_order' => $data['sort_order'] ?? 0,
-        ]);
+        $paymentMethod->update($data);
 
         return redirect()->route('admin.payment-methods.index')->with('success', 'Payment method updated.');
     }
@@ -128,5 +66,39 @@ class PaymentMethodController extends Controller
         $paymentMethod->delete();
 
         return redirect()->route('admin.payment-methods.index')->with('success', 'Payment method deleted.');
+    }
+
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string'],
+            'account_name' => ['nullable', 'string', 'max:160'],
+            'account_number' => ['nullable', 'string', 'max:60'],
+            'bank_name' => ['nullable', 'string', 'max:120'],
+            'instructions' => ['nullable', 'string'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'qr_code' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'is_active' => ['nullable', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $data['is_active'] = $request->boolean('is_active', true);
+        $data['sort_order'] = $data['sort_order'] ?? 0;
+
+        return $data;
+    }
+
+    private function storeFile(Request $request, string $field, string $dir, ?string $existing = null): ?string
+    {
+        if (!$request->hasFile($field)) {
+            return $existing;
+        }
+
+        if ($existing) {
+            Storage::disk('public')->delete($existing);
+        }
+
+        return $request->file($field)->store($dir, 'public');
     }
 }

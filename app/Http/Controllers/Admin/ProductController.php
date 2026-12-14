@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
@@ -119,7 +120,7 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        $product->load('variants');
+        $product->load('variants', 'images');
         $categories = Category::orderBy('name')->get();
         $brands = Brand::orderBy('name')->get();
         return view('admin.products.edit', compact('product','categories', 'brands'));
@@ -217,6 +218,7 @@ class ProductController extends Controller
         $snapshot = $product->only(['id','name','price','cost','stock','is_active','image_path','category_id','brand_id']);
 
         if ($product->image_path) Storage::disk('public')->delete($product->image_path);
+        Storage::disk('public')->delete($product->images()->pluck('path')->all());
 
         $product->delete();
 
@@ -227,6 +229,76 @@ class ProductController extends Controller
         ]);
 
         return back()->with('success','Product deleted.');
+    }
+
+    // --- Gallery Image Methods ---
+
+    public function storeImages(Request $request, Product $product)
+    {
+        $request->validate([
+            'images' => ['required', 'array'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $nextOrder = (int) $product->images()->max('sort_order') + 1;
+        $stored = [];
+
+        foreach ($request->file('images', []) as $file) {
+            $path = $file->store('products', 'public');
+            ProductImage::create([
+                'product_id' => $product->id,
+                'path' => $path,
+                'sort_order' => $nextOrder++,
+            ]);
+            $stored[] = $path;
+        }
+
+        AuditLogger::log('product.gallery_images_added', 'Product', $product->id, [
+            'added' => $stored,
+            'by' => auth()->user()?->email,
+        ]);
+
+        return back()->with('success', count($stored).' image(s) added to gallery.');
+    }
+
+    public function destroyImage(Product $product, ProductImage $image)
+    {
+        abort_if($image->product_id !== $product->id, 404);
+
+        Storage::disk('public')->delete($image->path);
+        $image->delete();
+
+        AuditLogger::log('product.gallery_image_deleted', 'Product', $product->id, [
+            'deleted' => $image->path,
+            'by' => auth()->user()?->email,
+        ]);
+
+        return back()->with('success', 'Image removed.');
+    }
+
+    public function makeCoverImage(Product $product, ProductImage $image)
+    {
+        abort_if($image->product_id !== $product->id, 404);
+
+        $oldCover = $product->image_path;
+        $product->update(['image_path' => $image->path]);
+
+        // Keep the previous cover as a normal gallery entry instead of losing it.
+        if ($oldCover && $oldCover !== $image->path && !$product->images()->where('path', $oldCover)->exists()) {
+            ProductImage::create([
+                'product_id' => $product->id,
+                'path' => $oldCover,
+                'sort_order' => (int) $product->images()->max('sort_order') + 1,
+            ]);
+        }
+
+        AuditLogger::log('product.cover_image_changed', 'Product', $product->id, [
+            'old_cover' => $oldCover,
+            'new_cover' => $image->path,
+            'by' => auth()->user()?->email,
+        ]);
+
+        return back()->with('success', 'Cover image updated.');
     }
 
     // --- Variant Methods ---

@@ -8,15 +8,18 @@ class Order extends Model
 {
     protected $fillable = [
     'user_id','status',
-    'payment_method','payment_status','payment_reference','payment_slip',
-    'subtotal','shipping_fee','total',
+    'payment_method','payment_method_id','payment_status','payment_reference','payment_slip',
+    'subtotal','shipping_fee','delivery_method_id','pickup_location_id','total',
     'full_name','phone','address_line','city','country',
     'coupon_id','coupon_code','discount_amount',
-    
+
     ];
 
     public function user() { return $this->belongsTo(User::class); }
     public function items() { return $this->hasMany(OrderItem::class); }
+    public function paymentMethod() { return $this->belongsTo(PaymentMethod::class); }
+    public function deliveryMethod() { return $this->belongsTo(DeliveryMethod::class); }
+    public function pickupLocation() { return $this->belongsTo(PickupLocation::class); }
 
     public function statusBadgeClass(): string
     {

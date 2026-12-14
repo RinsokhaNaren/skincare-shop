@@ -19,4 +19,9 @@ class PaymentMethod extends Model
         'is_active',
         'sort_order',
     ];
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

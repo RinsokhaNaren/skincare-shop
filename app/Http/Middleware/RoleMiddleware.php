@@ -14,8 +14,9 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
+        // ✅ Support role:admin|employee OR role:admin,employee
         if (count($roles) === 1) {
-            $roles = preg_split('/[\,\|]/', (string) $roles[0]) ?: $roles;
+            $roles = preg_split('/[,\|]/', (string) $roles[0]) ?: $roles;
         }
 
         $roles = array_values(array_filter(array_map('trim', $roles)));
@@ -24,16 +25,8 @@ class RoleMiddleware
             return $next($request);
         }
 
-        $normalizedRoles = array_map(function ($role) {
-            return match ($role) {
-                'administrator', 'admin' => 'admin',
-                'manager' => 'manager',
-                'employee', 'staff' => 'employee',
-                default => $role,
-            };
-        }, $roles);
-
-        if (!auth()->user()->hasAnyRole($normalizedRoles)) {
+        // Requires Spatie HasRoles trait on User model
+        if (!auth()->user()->hasAnyRole($roles)) {
             abort(403, 'You are not authorized to access this page.');
         }
 

@@ -5,15 +5,23 @@ Your order has been placed successfully.
 
 **Order ID:** #{{ $order->id }}  
 **Status:** {{ strtoupper($order->status) }}  
-**Payment:** {{ strtoupper($order->payment_method ?? 'N/A') }} ({{ strtoupper($order->payment_status ?? 'UNPAID') }})  
+**Payment:** {{ $order->paymentMethod->name ?? strtoupper($order->payment_method ?? 'N/A') }} ({{ strtoupper($order->payment_status ?? 'UNPAID') }})
 
 ---
 
-## Shipping Address
-{{ $order->full_name }}  
-{{ $order->phone }}  
-{{ $order->address_line }}  
+## {{ $order->pickupLocation ? 'Pickup Location' : 'Shipping Address' }}
+{{ $order->full_name }}
+{{ $order->phone }}
+@if($order->pickupLocation)
+{{ $order->pickupLocation->name }}
+{{ $order->pickupLocation->address }}@if($order->pickupLocation->city), {{ $order->pickupLocation->city }}@endif
+@if($order->pickupLocation->opening_hours)
+Hours: {{ $order->pickupLocation->opening_hours }}
+@endif
+@else
+{{ $order->address_line }}
 {{ $order->city }} {{ $order->country }}
+@endif
 
 ---
 
@@ -33,8 +41,8 @@ Your order has been placed successfully.
 @if($order->discount_amount > 0)
 **Discount ({{ $order->coupon_code }}):** -${{ number_format($order->discount_amount,2) }}  
 @endif
-**Shipping:** ${{ number_format($order->shipping_fee,2) }}  
-**Total:** **${{ number_format($order->total,2) }}**
+**Shipping:** ${{ number_format($order->shipping_fee,2) }}@if($order->deliveryMethod) ({{ $order->deliveryMethod->name }})@endif
+**Total:** **${{ number_format($order->total,2) }}** (≈ {{ \App\Support\Currency::formatKhr($order->total) }})
 
 @component('mail::button', ['url' => route('orders.show', $order)])
 View Order

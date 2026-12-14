@@ -38,7 +38,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load('items', 'user');
+        $order->load('items', 'user', 'paymentMethod', 'deliveryMethod', 'pickupLocation');
         return view('admin.orders.show', compact('order'));
     }
 
@@ -262,7 +262,7 @@ class OrderController extends Controller
      */
     public function exportCsv(Request $request)
     {
-        $q = Order::query()->with('user');
+        $q = Order::query()->with('user', 'deliveryMethod', 'pickupLocation');
 
         if ($request->filled('search')) {
             $s = $request->search;
@@ -307,8 +307,8 @@ class OrderController extends Controller
             fputcsv($out, [
                 'Order ID','Date','Customer Name','Email','Phone',
                 'Status','Payment Method','Payment Status',
-                'Subtotal','Discount','Coupon','Shipping','Total',
-            ]);
+                'Subtotal','Discount','Coupon','Delivery Method','Pickup Location','Shipping','Total',
+            ], escape: '\\');
 
             foreach ($orders as $o) {
                 fputcsv($out, [
@@ -323,9 +323,11 @@ class OrderController extends Controller
                     $o->subtotal,
                     $o->discount_amount,
                     $o->coupon_code,
+                    optional($o->deliveryMethod)->name,
+                    optional($o->pickupLocation)->name,
                     $o->shipping_fee,
                     $o->total,
-                ]);
+                ], escape: '\\');
             }
 
             fclose($out);

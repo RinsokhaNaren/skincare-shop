@@ -7,12 +7,16 @@ A new order has been placed.
 **Customer:** {{ $order->full_name }}  
 **Phone:** {{ $order->phone }}  
 **Total:** **${{ number_format($order->total,2) }}**  
-**Payment:** {{ strtoupper($order->payment_method ?? 'N/A') }} ({{ strtoupper($order->payment_status ?? 'UNPAID') }})  
+**Payment:** {{ $order->paymentMethod->name ?? strtoupper($order->payment_method ?? 'N/A') }} ({{ strtoupper($order->payment_status ?? 'UNPAID') }})
 
 @component('mail::panel')
-**Shipping Address**  
-{{ $order->address_line }}  
+**{{ $order->pickupLocation ? 'Pickup Location' : 'Shipping Address' }}**
+@if($order->pickupLocation)
+{{ $order->pickupLocation->name }} — {{ $order->pickupLocation->address }}@if($order->pickupLocation->city), {{ $order->pickupLocation->city }}@endif
+@else
+{{ $order->address_line }}
 {{ $order->city }} {{ $order->country }}
+@endif
 @endcomponent
 
 ## Items

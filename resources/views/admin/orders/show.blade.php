@@ -88,7 +88,10 @@
             <span>- ${{ number_format($order->discount_amount,2) }}</span>
           </div>
         @endif
-        <div class="d-flex justify-content-between"><span>Shipping</span><span>${{ number_format($order->shipping_fee,2) }}</span></div>
+        <div class="d-flex justify-content-between">
+          <span>Shipping @if($order->deliveryMethod)<span class="text-muted">({{ $order->deliveryMethod->name }})</span>@endif</span>
+          <span>${{ number_format($order->shipping_fee,2) }}</span>
+        </div>
         <div class="d-flex justify-content-between mt-2"><strong>Total</strong><strong>${{ number_format($order->total,2) }}</strong></div>
       </div>
     </div>
@@ -97,19 +100,33 @@
   <div class="col-md-5">
     <div class="card mb-3">
       <div class="card-body">
-        <h6 class="fw-semibold mb-2">Shipping</h6>
+        <h6 class="fw-semibold mb-2">{{ $order->pickupLocation ? 'Pickup' : 'Shipping' }}</h6>
         <div><strong>{{ $order->full_name }}</strong></div>
         <div class="soft-muted">{{ $order->phone }}</div>
-        <div class="mt-2">{{ $order->address_line }}</div>
-        @if($order->city) <div>{{ $order->city }}</div> @endif
-        <div>{{ $order->country }}</div>
+
+        @if($order->pickupLocation)
+          <div class="alert alert-info mt-2 mb-0 py-2 px-3">
+            <div class="fw-semibold">{{ $order->pickupLocation->name }}</div>
+            <div class="small">{{ $order->pickupLocation->address }}@if($order->pickupLocation->city), {{ $order->pickupLocation->city }}@endif</div>
+            @if($order->pickupLocation->opening_hours)
+              <div class="small text-muted">{{ $order->pickupLocation->opening_hours }}</div>
+            @endif
+            @if($order->pickupLocation->phone)
+              <div class="small text-muted">Tel: {{ $order->pickupLocation->phone }}</div>
+            @endif
+          </div>
+        @else
+          <div class="mt-2">{{ $order->address_line }}</div>
+          @if($order->city) <div>{{ $order->city }}</div> @endif
+          <div>{{ $order->country }}</div>
+        @endif
       </div>
     </div>
 
     <div class="card">
       <div class="card-body">
         <h6 class="fw-semibold mb-2">Payment</h6>
-        <div><strong>Method:</strong> {{ strtoupper($order->payment_method ?? 'N/A') }}</div>
+        <div><strong>Method:</strong> {{ $order->paymentMethod->name ?? strtoupper($order->payment_method ?? 'N/A') }}</div>
         <div>
           <strong>Status:</strong>
           <span class="badge {{ ($order->payment_status ?? '')==='paid' ? 'bg-success' : 'bg-warning text-dark' }}">
