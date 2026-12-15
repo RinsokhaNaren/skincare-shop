@@ -11,10 +11,14 @@
   <div class="row g-3">
     @foreach($items as $item)
       @php $p = $item->product; @endphp
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
         <div class="card h-100">
           @if($p->image_path)
-            <img src="{{ asset('storage/'.$p->image_path) }}" class="card-img-top" style="height:180px;object-fit:cover;">
+            <img src="{{ asset('storage/'.$p->image_path) }}" class="card-img-top product-img" alt="{{ $p->name }}">
+          @else
+            <div class="bg-light product-img d-flex align-items-center justify-content-center">
+              <span class="text-muted small">{{ $p->name }}</span>
+            </div>
           @endif
 
           <div class="card-body">
