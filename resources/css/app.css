@@ -51,6 +51,17 @@ body{
   object-fit: cover;
 }
 
+/* Category tiles — fixed 1:1 aspect ratio so the same crop shows at every
+   breakpoint; a flat pixel height here would crop a different slice of the
+   photo on a 2-col mobile row vs. a 6-col desktop row. */
+.category-img{
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+
 /* ==============================
    BRAND LOGO (wordmark)
 ============================== */

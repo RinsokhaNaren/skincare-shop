@@ -5,11 +5,18 @@
   <a class="btn btn-sm btn-dark" href="{{ route('admin.categories.create') }}">+ Add</a>
 </div>
 
-<table class="table mt-2">
-  <thead><tr><th>Name</th><th>Slug</th><th width="160"></th></tr></thead>
+<table class="table mt-2 align-middle">
+  <thead><tr><th width="60"></th><th>Name</th><th>Slug</th><th width="160"></th></tr></thead>
   <tbody>
   @foreach($categories as $c)
     <tr>
+      <td>
+        @if($c->image_path)
+          <img src="{{ asset('storage/'.$c->image_path) }}" alt="{{ $c->name }}" width="40" height="40" class="rounded" style="object-fit:cover;">
+        @else
+          <div class="rounded bg-light d-flex align-items-center justify-content-center text-muted" style="width:40px;height:40px;font-size:.7rem;">—</div>
+        @endif
+      </td>
       <td>{{ $c->name }}</td>
       <td>{{ $c->slug }}</td>
       <td class="d-flex gap-2">

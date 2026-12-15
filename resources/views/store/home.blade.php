@@ -99,9 +99,9 @@
           <a href="{{ route('products.index', ['category' => $c->slug]) }}" class="text-decoration-none text-dark">
             <div class="card h-100 text-center border-0 shadow-sm">
               @if($c->image_path)
-                <img src="{{ asset('storage/'.$c->image_path) }}" class="card-img-top" style="height:90px;object-fit:cover;" alt="{{ $c->name }}">
+                <img src="{{ asset('storage/'.$c->image_path) }}" class="category-img" alt="{{ $c->name }}">
               @else
-                <div class="bg-light d-flex align-items-center justify-content-center" style="height:90px;">
+                <div class="category-img bg-light d-flex align-items-center justify-content-center">
                   <span class="text-muted small">{{ $c->name }}</span>
                 </div>
               @endif
