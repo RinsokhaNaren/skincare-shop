@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\AuditLogger;
+use App\Support\Csv;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -311,7 +312,10 @@ class OrderController extends Controller
             ], escape: '\\');
 
             foreach ($orders as $o) {
-                fputcsv($out, [
+                // full_name/phone/coupon_code are customer-supplied at checkout —
+                // sanitize every exported cell so a value like "=HYPERLINK(...)"
+                // can't execute as a formula when a spreadsheet opens this file.
+                fputcsv($out, Csv::sanitizeRow([
                     $o->id,
                     optional($o->created_at)->format('Y-m-d H:i:s'),
                     $o->full_name,
@@ -327,7 +331,7 @@ class OrderController extends Controller
                     optional($o->pickupLocation)->name,
                     $o->shipping_fee,
                     $o->total,
-                ], escape: '\\');
+                ]), escape: '\\');
             }
 
             fclose($out);

@@ -8,6 +8,7 @@ use App\Models\Purchase;
 use App\Models\ProductReturn;
 use App\Models\Sale;
 use App\Services\AuditLogger;
+use App\Support\Csv;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -316,9 +317,9 @@ class ReportController extends Controller
 
         return response()->stream(function () use ($header, $rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, $header, escape: '\\');
+            fputcsv($out, Csv::sanitizeRow($header), escape: '\\');
             foreach ($rows as $row) {
-                fputcsv($out, $row, escape: '\\');
+                fputcsv($out, Csv::sanitizeRow((array) $row), escape: '\\');
             }
             fclose($out);
         }, 200, [
