@@ -93,25 +93,36 @@
 @if(isset($categories) && $categories->count())
   <div class="mb-4">
     <h4 class="fw-bold mb-3">{{ __('store.home_shop_by_category') }}</h4>
-    <div class="row g-3">
-      @foreach($categories as $c)
-        <div class="col-6 col-md-3 col-lg-2">
-          <a href="{{ route('products.index', ['category' => $c->slug]) }}" class="text-decoration-none text-dark">
-            <div class="card h-100 text-center border-0 shadow-sm">
-              @if($c->image_path)
-                <img src="{{ asset('storage/'.$c->image_path) }}" class="category-img" alt="{{ $c->name }}">
-              @else
-                <div class="category-img bg-light d-flex align-items-center justify-content-center">
-                  <span class="text-muted small">{{ $c->name }}</span>
+    <div class="category-slider-wrap">
+      @if($categories->count() > 3)
+        <button type="button" class="category-slider-btn category-slider-prev d-none d-md-flex" data-slider-prev aria-label="Scroll left">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button type="button" class="category-slider-btn category-slider-next d-none d-md-flex" data-slider-next aria-label="Scroll right">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      @endif
+
+      <div class="category-slider" data-category-slider>
+        @foreach($categories as $c)
+          <div class="category-slide">
+            <a href="{{ route('products.index', ['category' => $c->slug]) }}" class="text-decoration-none text-dark">
+              <div class="card h-100 text-center border-0 shadow-sm">
+                @if($c->image_path)
+                  <img src="{{ asset('storage/'.$c->image_path) }}" class="category-img" alt="{{ $c->name }}">
+                @else
+                  <div class="category-img bg-light d-flex align-items-center justify-content-center">
+                    <span class="text-muted small">{{ $c->name }}</span>
+                  </div>
+                @endif
+                <div class="card-body p-2">
+                  <div class="small fw-semibold">{{ $c->name }}</div>
                 </div>
-              @endif
-              <div class="card-body p-2">
-                <div class="small fw-semibold">{{ $c->name }}</div>
               </div>
-            </div>
-          </a>
-        </div>
-      @endforeach
+            </a>
+          </div>
+        @endforeach
+      </div>
     </div>
   </div>
 @endif
@@ -150,5 +161,21 @@
     @endforeach
   </div>
 @endif
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const slider = document.querySelector('[data-category-slider]');
+  if (!slider) return;
+
+  const prevBtn = document.querySelector('[data-slider-prev]');
+  const nextBtn = document.querySelector('[data-slider-next]');
+  const scrollByAmount = () => Math.round(slider.clientWidth * 0.8);
+
+  prevBtn?.addEventListener('click', () => slider.scrollBy({ left: -scrollByAmount(), behavior: 'smooth' }));
+  nextBtn?.addEventListener('click', () => slider.scrollBy({ left: scrollByAmount(), behavior: 'smooth' }));
+});
+</script>
+@endpush
 
 @endsection

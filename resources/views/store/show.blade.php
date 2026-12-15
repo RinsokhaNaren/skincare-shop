@@ -12,7 +12,7 @@
       <div class="product-gallery" data-product-gallery>
         <div class="product-gallery-main" data-gallery-main>
           <img src="{{ asset('storage/'.$gallery->first()) }}" alt="{{ $product->name }}" data-gallery-image>
-          <span class="product-gallery-zoom-hint"><i class="bi bi-zoom-in"></i> Click to zoom</span>
+          <span class="product-gallery-zoom-hint"><i class="bi bi-zoom-in"></i> Tap to zoom</span>
         </div>
 
         @if($gallery->count() > 1)
@@ -213,6 +213,13 @@
   }
   .product-gallery-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
   .product-gallery-thumb.active{ border-color: var(--accent, #c2410c); }
+
+  /* Smaller thumbnails on phones so a typical 4-6 photo gallery fits one
+     row instead of wrapping to a second row and pushing content down. */
+  @media (max-width: 480px){
+    .product-gallery-thumbs{ gap: .4rem; }
+    .product-gallery-thumb{ width: 52px; height: 52px; }
+  }
 
   .product-gallery-lightbox{
     display: none;

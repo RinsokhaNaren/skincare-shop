@@ -62,6 +62,51 @@ body{
   display: block;
 }
 
+/* "Shop by Category" horizontal slider — native touch-swipe/scroll-snap,
+   no JS required for mobile; small prev/next buttons for desktop users
+   since a horizontal scroll affordance isn't as obvious with a mouse. */
+.category-slider-wrap{ position: relative; }
+.category-slider{
+  display: flex;
+  gap: .75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: .25rem;
+  -ms-overflow-style: none;
+  scrollbar-width: thin;
+}
+.category-slider::-webkit-scrollbar{ height: 6px; }
+.category-slider::-webkit-scrollbar-thumb{ background: rgba(17,24,39,.15); border-radius: 999px; }
+
+.category-slide{
+  flex: 0 0 auto;
+  width: 130px;
+  scroll-snap-align: start;
+}
+@media (min-width: 576px){ .category-slide{ width: 150px; } }
+@media (min-width: 992px){ .category-slide{ width: 170px; } }
+
+.category-slider-btn{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(17,24,39,.08);
+  background: #fff;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111827;
+}
+.category-slider-btn:hover{ color: var(--accent); }
+.category-slider-prev{ left: -14px; }
+.category-slider-next{ right: -14px; }
+
 /* ==============================
    BRAND LOGO (wordmark)
 ============================== */
