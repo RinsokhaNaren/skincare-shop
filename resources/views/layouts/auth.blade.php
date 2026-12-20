@@ -22,6 +22,7 @@
 
   {{-- Brand / feature panel — desktop & tablet only --}}
   <aside class="auth-aside">
+    <div class="auth-grid-pattern"></div>
     <div class="auth-aside-blob auth-aside-blob-1"></div>
     <div class="auth-aside-blob auth-aside-blob-2"></div>
 
@@ -30,7 +31,7 @@
         <x-brand-logo />
       </a>
 
-      <h1 class="auth-aside-title">Skincare that fits your routine.</h1>
+      <h1 class="auth-aside-title">Skincare that fits <em>your routine.</em></h1>
       <p class="auth-aside-text">Shop trusted brands, track every order, and keep your favorites saved for next time.</p>
 
       <ul class="auth-aside-points">
@@ -38,6 +39,18 @@
         <li><i class="bi bi-shield-check"></i> Secure checkout, every time</li>
         <li><i class="bi bi-heart"></i> Save items to your wishlist</li>
       </ul>
+
+      <div class="auth-stat-card">
+        <div class="auth-stat-avatars">
+          <span style="background:#f472b6">S</span>
+          <span style="background:#34d399">M</span>
+          <span style="background:#fb923c">D</span>
+        </div>
+        <div>
+          <div class="auth-stat-rating"><i class="bi bi-star-fill"></i> 4.9 <span class="fw-normal">rated</span></div>
+          <div class="auth-stat-sub">By 10,000+ skincare shoppers</div>
+        </div>
+      </div>
     </div>
   </aside>
 
