@@ -19,30 +19,51 @@
 <body>
 
 <div class="auth-shell">
-  <div class="auth-blob auth-blob-1"></div>
-  <div class="auth-blob auth-blob-2"></div>
-  <div class="auth-blob auth-blob-3"></div>
 
-  <div class="auth-center">
-    <a href="{{ route('home') }}" class="d-inline-flex mb-4 auth-logo-link">
+  {{-- Brand / feature panel — desktop & tablet only --}}
+  <aside class="auth-aside">
+    <div class="auth-aside-blob auth-aside-blob-1"></div>
+    <div class="auth-aside-blob auth-aside-blob-2"></div>
+
+    <div class="auth-aside-content">
+      <a href="{{ route('home') }}" class="auth-logo-link">
+        <x-brand-logo />
+      </a>
+
+      <h1 class="auth-aside-title">Skincare that fits your routine.</h1>
+      <p class="auth-aside-text">Shop trusted brands, track every order, and keep your favorites saved for next time.</p>
+
+      <ul class="auth-aside-points">
+        <li><i class="bi bi-truck"></i> Fast, reliable delivery</li>
+        <li><i class="bi bi-shield-check"></i> Secure checkout, every time</li>
+        <li><i class="bi bi-heart"></i> Save items to your wishlist</li>
+      </ul>
+    </div>
+  </aside>
+
+  {{-- Form panel --}}
+  <div class="auth-form-panel">
+    <a href="{{ route('home') }}" class="d-inline-flex d-lg-none mb-4 auth-logo-link">
       <x-brand-logo />
     </a>
 
-    @if (session('status'))
-      <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
+    <div class="auth-card">
+      @if (session('status'))
+        <div class="alert alert-success">{{ session('status') }}</div>
+      @endif
 
-    @if ($errors->any())
-      <div class="alert alert-danger">
-        <ul class="mb-0 ps-3">
-          @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-          @endforeach
-        </ul>
-      </div>
-    @endif
+      @if ($errors->any())
+        <div class="alert alert-danger">
+          <ul class="mb-0 ps-3">
+            @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
 
-    @yield('content')
+      @yield('content')
+    </div>
 
     <div class="text-center mt-4">
       <a href="{{ route('home') }}" class="small auth-link-muted text-decoration-none">
