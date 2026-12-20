@@ -2,17 +2,17 @@
   <table class="table align-middle" id="lineItemsTable">
     <thead>
       <tr>
-        <th>Product</th>
-        <th style="width:140px;">Qty</th>
+        <th style="min-width:220px;">Product</th>
+        <th style="width:140px;min-width:100px;">Qty</th>
         @if($withPrice ?? false)
-          <th style="width:180px;">Unit Price</th>
+          <th style="width:180px;min-width:130px;">Unit Price</th>
         @endif
-        <th style="width:70px;"></th>
+        <th style="width:70px;min-width:70px;"></th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td>
+        <td style="min-width:220px;">
           <select name="product_id[]" class="form-select" required>
             <option value="">Select product</option>
             @foreach($products as $product)
@@ -20,9 +20,9 @@
             @endforeach
           </select>
         </td>
-        <td><input type="number" name="qty[]" min="1" class="form-control" required value="1"></td>
+        <td style="min-width:100px;"><input type="number" name="qty[]" min="1" class="form-control" required value="1"></td>
         @if($withPrice ?? false)
-          <td><input type="number" name="unit_price[]" min="0" step="0.01" class="form-control" required value="0"></td>
+          <td style="min-width:130px;"><input type="number" name="unit_price[]" min="0" step="0.01" class="form-control" required value="0"></td>
         @endif
         <td><button type="button" class="btn btn-outline-danger btn-sm" data-remove-line>&times;</button></td>
       </tr>
