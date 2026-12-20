@@ -153,6 +153,12 @@ body{
 .admin-topbar .brand-word{ color: #fff; }
 .admin-topbar .brand-suffix{ color: rgba(255,255,255,.65); }
 
+@media (max-width: 575.98px){
+  .admin-topbar .brand-suffix{ display: none; }
+  .admin-topbar .container-fluid > .d-flex{ gap: .4rem !important; }
+  .admin-topbar .btn-sm{ padding-left: .5rem; padding-right: .5rem; }
+}
+
 .store-navbar{
   background: rgba(255,255,255,.96);
   box-shadow: 0 8px 24px rgba(16,24,40,.08);
@@ -249,6 +255,14 @@ body{
 .admin-shell{
   background: var(--bg);
   min-height: 100vh;
+}
+
+/* Flex items default to min-width:auto, so a wide table/filter row inside
+   main can inflate the whole page's width instead of scrolling internally
+   (especially on mobile, where the sidebar is off-canvas). Force it to
+   shrink to the viewport so .table-responsive etc. can scroll on their own. */
+.admin-main{
+  min-width: 0;
 }
 
 .admin-topbar{

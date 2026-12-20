@@ -34,7 +34,7 @@
 
     <div class="d-flex align-items-center gap-2">
       @auth
-        <span class="badge bg-light text-dark text-capitalize">{{ $roleName }}</span>
+        <span class="badge bg-light text-dark text-capitalize d-none d-sm-inline-block">{{ $roleName }}</span>
 
         <div class="dropdown" id="notifBell">
           <button class="btn btn-outline-light btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="notifBellToggle">
@@ -54,13 +54,13 @@
       @endauth
 
       <a class="btn btn-outline-light btn-sm" href="{{ route('home') }}">
-        <i class="bi bi-shop me-1"></i> Store
+        <i class="bi bi-shop d-sm-none"></i><i class="bi bi-shop me-1 d-none d-sm-inline"></i><span class="d-none d-sm-inline">Store</span>
       </a>
 
       <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button class="btn btn-outline-light btn-sm">
-          <i class="bi bi-box-arrow-right me-1"></i> Logout
+          <i class="bi bi-box-arrow-right d-sm-none"></i><i class="bi bi-box-arrow-right me-1 d-none d-sm-inline"></i><span class="d-none d-sm-inline">Logout</span>
         </button>
       </form>
     </div>
