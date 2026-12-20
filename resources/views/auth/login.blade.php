@@ -37,11 +37,6 @@
     <label class="form-check-label small" for="remember">Remember me</label>
   </div>
 
-  <button class="btn btn-auth btn-lg w-100">Login</button>
-
-  <div class="text-center mt-4">
-    <span class="text-muted small">New here?</span>
-    <a class="text-decoration-none fw-semibold small" href="{{ route('register') }}">Create an account</a>
-  </div>
+  <button class="btn btn-auth btn-lg w-100">Sign in to your routine</button>
 </form>
 @endsection
