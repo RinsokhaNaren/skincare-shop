@@ -87,6 +87,19 @@ body{
 @media (min-width: 576px){ .category-slide{ width: 150px; } }
 @media (min-width: 992px){ .category-slide{ width: 170px; } }
 
+/* When every tile already fits the row (no horizontal scroll needed), let
+   them grow to fill the width instead of bunching to the left with dead
+   space before the (now hidden) arrow buttons. Toggled by JS once it knows
+   whether the track actually overflows. */
+.category-slider.fits-container{
+  justify-content: flex-start;
+}
+.category-slider.fits-container .category-slide{
+  flex: 1 1 0;
+  width: auto;
+  max-width: 220px;
+}
+
 .category-slider-btn{
   position: absolute;
   top: 50%;
@@ -106,6 +119,7 @@ body{
 .category-slider-btn:hover{ color: var(--accent); }
 .category-slider-prev{ left: -14px; }
 .category-slider-next{ right: -14px; }
+.category-slider-btn.is-unneeded{ display: none !important; }
 
 /* ==============================
    BRAND LOGO (wordmark)

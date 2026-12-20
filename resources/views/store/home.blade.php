@@ -174,6 +174,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   prevBtn?.addEventListener('click', () => slider.scrollBy({ left: -scrollByAmount(), behavior: 'smooth' }));
   nextBtn?.addEventListener('click', () => slider.scrollBy({ left: scrollByAmount(), behavior: 'smooth' }));
+
+  const syncOverflowState = () => {
+    const fits = slider.scrollWidth <= slider.clientWidth + 1;
+    slider.classList.toggle('fits-container', fits);
+    prevBtn?.classList.toggle('is-unneeded', fits);
+    nextBtn?.classList.toggle('is-unneeded', fits);
+  };
+
+  syncOverflowState();
+  window.addEventListener('resize', syncOverflowState);
 });
 </script>
 @endpush
