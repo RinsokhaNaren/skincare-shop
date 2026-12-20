@@ -109,27 +109,44 @@
         @can('products.edit')
           <div class="sidebar-title mt-3">Operations</div>
 
-          <a class="nav-link {{ $is('admin.suppliers') }}" href="{{ route('admin.suppliers.index') }}">
-            <i class="bi bi-truck"></i> Suppliers
-          </a>
-          <a class="nav-link {{ $is('admin.staff') }}" href="{{ route('admin.staff.index') }}">
-            <i class="bi bi-person-badge"></i> Staff
-          </a>
-          <a class="nav-link {{ $is('admin.customers') }}" href="{{ route('admin.customers.index') }}">
-            <i class="bi bi-person-lines-fill"></i> Customers
-          </a>
-          <a class="nav-link {{ $is('admin.warehouses') }}" href="{{ route('admin.warehouses.index') }}">
-            <i class="bi bi-building"></i> Warehouses
-          </a>
-          <a class="nav-link {{ $is('admin.purchases') }}" href="{{ route('admin.purchases.index') }}">
-            <i class="bi bi-box-arrow-in-down"></i> Purchases
-          </a>
-          <a class="nav-link {{ $is('admin.sales') }}" href="{{ route('admin.sales.index') }}">
-            <i class="bi bi-receipt-cutoff"></i> Sales
-          </a>
-          <a class="nav-link {{ $is('admin.returns') }}" href="{{ route('admin.returns.index') }}">
-            <i class="bi bi-arrow-counterclockwise"></i> Returns
-          </a>
+          @php
+            $operationsGroupRoutes = ['admin.suppliers','admin.staff','admin.customers','admin.warehouses','admin.purchases','admin.sales','admin.returns'];
+            $operationsGroupActive = collect($operationsGroupRoutes)->contains(fn($name) => str_starts_with($r ?? '', $name));
+          @endphp
+
+          <button type="button"
+                  class="nav-link sidebar-group-toggle {{ $operationsGroupActive ? 'active' : '' }}"
+                  data-bs-toggle="collapse" data-bs-target="#sidebarOperationsGroup"
+                  aria-expanded="{{ $operationsGroupActive ? 'true' : 'false' }}">
+            <i class="bi bi-gear-wide-connected"></i> Operations
+            <i class="bi bi-chevron-down sidebar-group-caret ms-auto"></i>
+          </button>
+
+          <div class="collapse {{ $operationsGroupActive ? 'show' : '' }}" id="sidebarOperationsGroup">
+            <div class="sidebar-subnav">
+              <a class="nav-link nav-sublink {{ $is('admin.suppliers') }}" href="{{ route('admin.suppliers.index') }}">
+                <i class="bi bi-truck"></i> Suppliers
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.staff') }}" href="{{ route('admin.staff.index') }}">
+                <i class="bi bi-person-badge"></i> Staff
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.customers') }}" href="{{ route('admin.customers.index') }}">
+                <i class="bi bi-person-lines-fill"></i> Customers
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.warehouses') }}" href="{{ route('admin.warehouses.index') }}">
+                <i class="bi bi-building"></i> Warehouses
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.purchases') }}" href="{{ route('admin.purchases.index') }}">
+                <i class="bi bi-box-arrow-in-down"></i> Purchases
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.sales') }}" href="{{ route('admin.sales.index') }}">
+                <i class="bi bi-receipt-cutoff"></i> Sales
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.returns') }}" href="{{ route('admin.returns.index') }}">
+                <i class="bi bi-arrow-counterclockwise"></i> Returns
+              </a>
+            </div>
+          </div>
         @endcan
 
         @can('orders.view')
@@ -140,42 +157,81 @@
 
         @can('products.view')
           <div class="sidebar-title mt-3">Reports</div>
-          <a class="nav-link {{ $is('admin.reports.stock') }}" href="{{ route('admin.reports.stock') }}">
-            <i class="bi bi-graph-up-arrow"></i> Stock Report
-          </a>
-          <a class="nav-link {{ $is('admin.reports.purchases') }}" href="{{ route('admin.reports.purchases') }}">
-            <i class="bi bi-clipboard-data"></i> Purchases
-          </a>
-          <a class="nav-link {{ $is('admin.reports.sales') }}" href="{{ route('admin.reports.sales') }}">
-            <i class="bi bi-cash-stack"></i> Sales
-          </a>
-          <a class="nav-link {{ $is('admin.reports.returns') }}" href="{{ route('admin.reports.returns') }}">
-            <i class="bi bi-journal-arrow-up"></i> Returns
-          </a>
+
+          @php
+            $reportsGroupRoutes = ['admin.reports.stock','admin.reports.purchases','admin.reports.sales','admin.reports.returns'];
+            $reportsGroupActive = collect($reportsGroupRoutes)->contains(fn($name) => str_starts_with($r ?? '', $name));
+          @endphp
+
+          <button type="button"
+                  class="nav-link sidebar-group-toggle {{ $reportsGroupActive ? 'active' : '' }}"
+                  data-bs-toggle="collapse" data-bs-target="#sidebarReportsGroup"
+                  aria-expanded="{{ $reportsGroupActive ? 'true' : 'false' }}">
+            <i class="bi bi-bar-chart"></i> Reports
+            <i class="bi bi-chevron-down sidebar-group-caret ms-auto"></i>
+          </button>
+
+          <div class="collapse {{ $reportsGroupActive ? 'show' : '' }}" id="sidebarReportsGroup">
+            <div class="sidebar-subnav">
+              <a class="nav-link nav-sublink {{ $is('admin.reports.stock') }}" href="{{ route('admin.reports.stock') }}">
+                <i class="bi bi-graph-up-arrow"></i> Stock Report
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.reports.purchases') }}" href="{{ route('admin.reports.purchases') }}">
+                <i class="bi bi-clipboard-data"></i> Purchases
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.reports.sales') }}" href="{{ route('admin.reports.sales') }}">
+                <i class="bi bi-cash-stack"></i> Sales
+              </a>
+              <a class="nav-link nav-sublink {{ $is('admin.reports.returns') }}" href="{{ route('admin.reports.returns') }}">
+                <i class="bi bi-journal-arrow-up"></i> Returns
+              </a>
+            </div>
+          </div>
         @endcan
 
-        <div class="sidebar-title mt-3">Content</div>
+        @if(auth()->user()->can('blog.view') || auth()->user()->can('banners.view') || auth()->user()->can('reviews.view'))
+          <div class="sidebar-title mt-3">Content</div>
 
-        @can('blog.view')
-          <a class="nav-link {{ $is('admin.blog.posts') }}" href="{{ route('admin.blog.posts.index') }}">
-            <i class="bi bi-journal-text"></i> Blog Posts
-          </a>
-          <a class="nav-link {{ $is('admin.blog.categories') }}" href="{{ route('admin.blog.categories.index') }}">
-            <i class="bi bi-folder2-open"></i> Blog Categories
-          </a>
-        @endcan
+          @php
+            $contentGroupRoutes = ['admin.blog.','admin.banners','admin.reviews'];
+            $contentGroupActive = collect($contentGroupRoutes)->contains(fn($name) => str_starts_with($r ?? '', $name));
+          @endphp
 
-        @can('banners.view')
-          <a class="nav-link {{ $is('admin.banners') }}" href="{{ route('admin.banners.index') }}">
-            <i class="bi bi-images"></i> Banners
-          </a>
-        @endcan
+          <button type="button"
+                  class="nav-link sidebar-group-toggle {{ $contentGroupActive ? 'active' : '' }}"
+                  data-bs-toggle="collapse" data-bs-target="#sidebarContentGroup"
+                  aria-expanded="{{ $contentGroupActive ? 'true' : 'false' }}">
+            <i class="bi bi-folder2-open"></i> Content
+            <i class="bi bi-chevron-down sidebar-group-caret ms-auto"></i>
+          </button>
 
-        @can('reviews.view')
-          <a class="nav-link {{ $is('admin.reviews') }}" href="{{ route('admin.reviews.index') }}">
-            <i class="bi bi-star"></i> Reviews
-          </a>
-        @endcan
+          <div class="collapse {{ $contentGroupActive ? 'show' : '' }}" id="sidebarContentGroup">
+            <div class="sidebar-subnav">
+
+              @can('blog.view')
+                <a class="nav-link nav-sublink {{ $is('admin.blog.posts') }}" href="{{ route('admin.blog.posts.index') }}">
+                  <i class="bi bi-journal-text"></i> Blog Posts
+                </a>
+                <a class="nav-link nav-sublink {{ $is('admin.blog.categories') }}" href="{{ route('admin.blog.categories.index') }}">
+                  <i class="bi bi-folder2"></i> Blog Categories
+                </a>
+              @endcan
+
+              @can('banners.view')
+                <a class="nav-link nav-sublink {{ $is('admin.banners') }}" href="{{ route('admin.banners.index') }}">
+                  <i class="bi bi-images"></i> Banners
+                </a>
+              @endcan
+
+              @can('reviews.view')
+                <a class="nav-link nav-sublink {{ $is('admin.reviews') }}" href="{{ route('admin.reviews.index') }}">
+                  <i class="bi bi-star"></i> Reviews
+                </a>
+              @endcan
+
+            </div>
+          </div>
+        @endif
 
         <div class="sidebar-title mt-3">System</div>
 
