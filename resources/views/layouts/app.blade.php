@@ -46,7 +46,7 @@
     <div class="collapse navbar-collapse" id="navbarMain">
 
       {{-- LEFT --}}
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+      <ul class="navbar-nav main-nav me-auto mb-3 mb-lg-0">
         <li class="nav-item">
           <a class="nav-link @if(request()->routeIs('products.*')) active @endif"
              href="{{ route('products.index') }}">{{ __('store.nav_shop') }}</a>
@@ -64,28 +64,32 @@
       </ul>
 
       {{-- SEARCH --}}
-      <form method="GET" action="{{ route('products.index') }}" class="d-flex mx-lg-3 my-2 my-lg-0" style="max-width:280px;">
-        <input type="search" name="search" class="form-control form-control-sm" aria-label="{{ __('store.nav_search_placeholder') }}" placeholder="{{ __('store.nav_search_placeholder') }}" value="{{ request('search') }}">
+      <form method="GET" action="{{ route('products.index') }}" class="navbar-search mx-lg-3 my-2 my-lg-0">
+        <i class="bi bi-search navbar-search-icon"></i>
+        <input type="search" name="search" class="form-control" aria-label="{{ __('store.nav_search_placeholder') }}" placeholder="{{ __('store.nav_search_placeholder') }}" value="{{ request('search') }}">
       </form>
 
       {{-- RIGHT --}}
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
+      <ul class="navbar-nav ms-auto mb-0 align-items-lg-center gap-2 gap-lg-3">
 
         {{-- Language switcher --}}
         <li class="nav-item">
-          <a class="nav-link {{ app()->getLocale()==='en' ? 'fw-bold' : '' }}" href="{{ route('lang.switch', 'en') }}">EN</a>
+          <div class="lang-switch">
+            <a class="{{ app()->getLocale()==='en' ? 'active' : '' }}" href="{{ route('lang.switch', 'en') }}">EN</a>
+            <a class="{{ app()->getLocale()==='km' ? 'active' : '' }}" href="{{ route('lang.switch', 'km') }}">KM</a>
+          </div>
         </li>
-        <li class="nav-item">
-          <a class="nav-link {{ app()->getLocale()==='km' ? 'fw-bold' : '' }}" href="{{ route('lang.switch', 'km') }}">KM</a>
-        </li>
+
+        <li class="nav-item d-none d-lg-block"><span class="nav-divider"></span></li>
 
         {{-- Cart always visible --}}
         <li class="nav-item">
-          <a class="nav-link position-relative @if(request()->routeIs('cart.*')) active @endif"
-             href="{{ route('cart.index') }}">
-            {{ __('store.nav_cart') }}
+          <a class="nav-icon-link position-relative @if(request()->routeIs('cart.*')) active @endif"
+             href="{{ route('cart.index') }}" title="{{ __('store.nav_cart') }}">
+            <i class="bi bi-bag"></i>
+            <span class="d-lg-none ms-2">{{ __('store.nav_cart') }}</span>
             @if($cartCount > 0)
-              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge">
                 {{ $cartCount }}
               </span>
             @endif
@@ -107,10 +111,10 @@
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               @if(auth()->user()->avatar_path)
                 <img src="{{ asset('storage/'.auth()->user()->avatar_path) }}" alt="{{ auth()->user()->name }}"
-                     class="rounded-circle" style="width:26px;height:26px;object-fit:cover;">
+                     class="rounded-circle" style="width:28px;height:28px;object-fit:cover;">
               @else
                 <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold"
-                      style="width:26px;height:26px;background:var(--brand,#101418);color:#fff;font-size:.7rem;">
+                      style="width:28px;height:28px;background:var(--brand,#101418);color:#fff;font-size:.7rem;">
                   {{ auth()->user()->initials() }}
                 </span>
               @endif
@@ -136,8 +140,8 @@
                href="{{ route('login') }}">{{ __('store.nav_login') }}</a>
           </li>
 
-          <li class="nav-item ms-lg-2">
-            <a class="btn btn-dark btn-sm @if(request()->routeIs('register')) active @endif"
+          <li class="nav-item">
+            <a class="btn btn-dark btn-sm px-3 @if(request()->routeIs('register')) active @endif"
                href="{{ route('register') }}">{{ __('store.nav_register') }}</a>
           </li>
         @endauth
