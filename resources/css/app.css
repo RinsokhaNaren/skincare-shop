@@ -298,6 +298,34 @@ body{
   padding: .3em .45em;
 }
 
+/* Blog post hero — a fixed min-height keeps the title/meta overlay area
+   consistent regardless of the cover photo's aspect ratio; without it, a
+   wide/short mobile-cropped image gave the gradient too little room and
+   the text collided with the photo's own baked-in graphics. */
+.blog-hero{
+  position: relative;
+  min-height: 260px;
+  max-height: 420px;
+  overflow: hidden;
+}
+.blog-hero-img{
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  max-height: 420px;
+  object-fit: cover;
+  display: block;
+}
+.blog-hero-overlay{
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.82) 15%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.05) 85%);
+}
+.blog-hero-meta{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+
 .store-hero{
   min-height: 390px;
   border-radius: var(--radius);

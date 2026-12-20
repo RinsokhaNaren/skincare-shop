@@ -21,16 +21,15 @@
 {{-- HERO CARD --}}
 <div class="card overflow-hidden mb-4">
   @if($post->cover_image)
-    <div style="position:relative;">
+    <div class="blog-hero">
       <img src="{{ asset('storage/'.$post->cover_image) }}"
-           class="img-fluid w-100"
-           style="max-height:420px;object-fit:cover;"
+           class="blog-hero-img"
            alt="{{ $post->title }}">
 
       {{-- overlay --}}
-      <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,0));"></div>
+      <div class="blog-hero-overlay"></div>
 
-      <div class="p-4 p-md-5 text-white" style="position:absolute; left:0; right:0; bottom:0;">
+      <div class="p-4 p-md-5 text-white blog-hero-meta">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
           <span class="badge bg-primary">{{ $post->category->name ?? __('store.blog_general') }}</span>
           <span class="small text-white-50">{{ $date }}</span>
