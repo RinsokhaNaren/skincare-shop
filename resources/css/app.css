@@ -601,6 +601,39 @@ body{
   box-shadow: none !important;
 }
 
+/* Collapsible "Settings" group — one toggle item instead of a flat list */
+.sidebar-group-toggle{
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+.sidebar-group-caret{
+  font-size: .8rem;
+  color: #9ca3af;
+  transition: transform .18s ease;
+}
+.sidebar-group-toggle[aria-expanded="true"] .sidebar-group-caret{
+  transform: rotate(180deg);
+}
+
+.sidebar-subnav{
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  padding: .3rem 0 .15rem .9rem;
+  margin-top: .15rem;
+  border-left: 2px solid rgba(17,24,39,.08);
+  margin-left: .95rem;
+}
+.sidebar .nav-sublink{
+  padding: .55rem .75rem;
+  font-size: .89rem;
+}
+.sidebar .nav-sublink i{
+  font-size: .9rem;
+}
+
 /* optional scrollbar */
 .sidebar::-webkit-scrollbar{ width: 8px; }
 .sidebar::-webkit-scrollbar-thumb{

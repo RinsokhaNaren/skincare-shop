@@ -179,42 +179,61 @@
 
         <div class="sidebar-title mt-3">System</div>
 
-        @can('coupons.view')
-          <a class="nav-link {{ $is('admin.coupons') }}" href="{{ route('admin.coupons.index') }}">
-            <i class="bi bi-ticket-perforated"></i> Coupons
-          </a>
-        @endcan
+        @php
+          $settingsGroupRoutes = ['admin.coupons','admin.users','admin.roles','admin.audit','admin.settings','admin.delivery-methods','admin.pickup-locations','admin.payment-methods'];
+          $settingsGroupActive = collect($settingsGroupRoutes)->contains(fn($name) => str_starts_with($r ?? '', $name));
+        @endphp
 
-        @can('users.view')
-          <a class="nav-link {{ $is('admin.users') }}" href="{{ route('admin.users.index') }}">
-            <i class="bi bi-people"></i> Users
-          </a>
-        @endcan
-
-        @can('users.edit_permission')
-          <a class="nav-link {{ $is('admin.roles') }}" href="{{ route('admin.roles.index') }}">
-            <i class="bi bi-shield-lock"></i> Roles & Permissions
-          </a>
-        @endcan
-
-        @can('audit.view')
-          <a class="nav-link {{ $is('admin.audit') }}" href="{{ route('admin.audit.index') }}">
-            <i class="bi bi-clipboard-data"></i> Audit Logs
-          </a>
-        @endcan
-
-        <a class="nav-link {{ $is('admin.settings') }}" href="{{ route('admin.settings.index') }}">
+        <button type="button"
+                class="nav-link sidebar-group-toggle {{ $settingsGroupActive ? 'active' : '' }}"
+                data-bs-toggle="collapse" data-bs-target="#sidebarSettingsGroup"
+                aria-expanded="{{ $settingsGroupActive ? 'true' : 'false' }}">
           <i class="bi bi-gear"></i> Settings
-        </a>
-        <a class="nav-link {{ $is('admin.delivery-methods') }}" href="{{ route('admin.delivery-methods.index') }}">
-          <i class="bi bi-truck"></i> Delivery Methods
-        </a>
-        <a class="nav-link {{ $is('admin.pickup-locations') }}" href="{{ route('admin.pickup-locations.index') }}">
-          <i class="bi bi-shop"></i> Pickup Locations
-        </a>
-        <a class="nav-link {{ $is('admin.payment-methods') }}" href="{{ route('admin.payment-methods.index') }}">
-          <i class="bi bi-wallet2"></i> Payment Methods
-        </a>
+          <i class="bi bi-chevron-down sidebar-group-caret ms-auto"></i>
+        </button>
+
+        <div class="collapse {{ $settingsGroupActive ? 'show' : '' }}" id="sidebarSettingsGroup">
+          <div class="sidebar-subnav">
+
+            @can('coupons.view')
+              <a class="nav-link nav-sublink {{ $is('admin.coupons') }}" href="{{ route('admin.coupons.index') }}">
+                <i class="bi bi-ticket-perforated"></i> Coupons
+              </a>
+            @endcan
+
+            @can('users.view')
+              <a class="nav-link nav-sublink {{ $is('admin.users') }}" href="{{ route('admin.users.index') }}">
+                <i class="bi bi-people"></i> Users
+              </a>
+            @endcan
+
+            @can('users.edit_permission')
+              <a class="nav-link nav-sublink {{ $is('admin.roles') }}" href="{{ route('admin.roles.index') }}">
+                <i class="bi bi-shield-lock"></i> Roles & Permissions
+              </a>
+            @endcan
+
+            @can('audit.view')
+              <a class="nav-link nav-sublink {{ $is('admin.audit') }}" href="{{ route('admin.audit.index') }}">
+                <i class="bi bi-clipboard-data"></i> Audit Logs
+              </a>
+            @endcan
+
+            <a class="nav-link nav-sublink {{ $is('admin.settings') }}" href="{{ route('admin.settings.index') }}">
+              <i class="bi bi-sliders"></i> General
+            </a>
+            <a class="nav-link nav-sublink {{ $is('admin.delivery-methods') }}" href="{{ route('admin.delivery-methods.index') }}">
+              <i class="bi bi-truck"></i> Delivery Methods
+            </a>
+            <a class="nav-link nav-sublink {{ $is('admin.pickup-locations') }}" href="{{ route('admin.pickup-locations.index') }}">
+              <i class="bi bi-shop"></i> Pickup Locations
+            </a>
+            <a class="nav-link nav-sublink {{ $is('admin.payment-methods') }}" href="{{ route('admin.payment-methods.index') }}">
+              <i class="bi bi-wallet2"></i> Payment Methods
+            </a>
+
+          </div>
+        </div>
 
       </div>
     </aside>
