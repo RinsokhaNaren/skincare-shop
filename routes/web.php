@@ -399,6 +399,12 @@ Route::prefix('admin')
             Route::get('reports/orders', [ReportController::class, 'orders'])
                 ->name('reports.orders');
 
+            Route::get('reports/top-products', [ReportController::class, 'topProducts'])
+                ->name('reports.top-products');
+
+            Route::get('reports/monthly', [ReportController::class, 'monthly'])
+                ->name('reports.monthly');
+
             Route::get('reports/sales', [ReportController::class, 'sales'])
                 ->name('reports.sales');
 
@@ -419,6 +425,14 @@ Route::prefix('admin')
                 ->name('reports.orders.export-csv');
             Route::get('reports/orders/export-pdf', [ReportController::class, 'exportOrdersPdf'])
                 ->name('reports.orders.export-pdf');
+
+            Route::get('reports/top-products/export-csv', [ReportController::class, 'exportTopProductsCsv'])
+                ->name('reports.top-products.export-csv');
+            Route::get('reports/top-products/export-pdf', [ReportController::class, 'exportTopProductsPdf'])
+                ->name('reports.top-products.export-pdf');
+
+            Route::get('reports/monthly/export-pdf', [ReportController::class, 'exportMonthlyPdf'])
+                ->name('reports.monthly.export-pdf');
 
             Route::get('reports/sales/export-csv', [ReportController::class, 'exportSalesCsv'])
                 ->name('reports.sales.export-csv');
