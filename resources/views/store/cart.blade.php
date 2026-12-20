@@ -14,7 +14,13 @@
 @else
   <div class="card">
     <div class="card-body">
-      <div class="table-responsive">
+      @php $subtotal = 0; @endphp
+      @foreach($cart as $key => $item)
+        @php $subtotal += $item['price'] * $item['qty']; @endphp
+      @endforeach
+
+      {{-- Desktop / tablet: table --}}
+      <div class="table-responsive d-none d-md-block">
         <table class="table align-middle">
           <thead>
             <tr>
@@ -27,9 +33,8 @@
           </thead>
 
           <tbody>
-          @php $subtotal=0; @endphp
           @foreach($cart as $key => $item)
-            @php $line = $item['price']*$item['qty']; $subtotal += $line; @endphp
+            @php $line = $item['price']*$item['qty']; @endphp
             <tr>
               <td>
                 <div class="d-flex align-items-center gap-3">
@@ -67,6 +72,41 @@
           @endforeach
           </tbody>
         </table>
+      </div>
+
+      {{-- Mobile: stacked cards --}}
+      <div class="d-md-none d-flex flex-column gap-3">
+        @foreach($cart as $key => $item)
+          @php $line = $item['price']*$item['qty']; @endphp
+          <div class="cart-mobile-item border rounded-3 p-3">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              @if(!empty($item['image_path']))
+                <img src="{{ asset('storage/'.$item['image_path']) }}" width="64" height="64" class="rounded-3 flex-shrink-0" style="object-fit:cover">
+              @endif
+              <div class="flex-grow-1">
+                <div class="fw-semibold">{{ $item['name'] }}</div>
+                @if(!empty($item['variant_id']))
+                  <span class="badge bg-primary">{{ __('store.cart_variant_badge') }}</span>
+                @endif
+                <div class="text-muted small mt-1"><x-price :amount="$item['price']" /> {{ __('store.cart_qty') }}: {{ $item['qty'] }}</div>
+              </div>
+              <div class="text-end fw-semibold flex-shrink-0"><x-price :amount="$line" /></div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <form method="POST" action="{{ route('cart.update', $key) }}" class="d-flex gap-2 flex-grow-1">
+                @csrf
+                <input type="number" name="qty" value="{{ $item['qty'] }}" min="1" class="form-control form-control-sm" style="max-width:90px">
+                <button class="btn btn-outline-dark btn-sm">{{ __('store.cart_update') }}</button>
+              </form>
+
+              <form method="POST" action="{{ route('cart.remove', $key) }}">
+                @csrf
+                <button class="btn btn-outline-danger btn-sm">{{ __('store.cart_remove') }}</button>
+              </form>
+            </div>
+          </div>
+        @endforeach
       </div>
 
       <div class="d-flex justify-content-between align-items-center mt-2">
