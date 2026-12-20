@@ -506,6 +506,24 @@ class ReportController extends Controller
 
         $couponOrders = $orders->whereNotNull('coupon_id');
 
+        // Grouped by the real product (not the order-time name snapshot), since
+        // stock/cost are product-level — a product sold under more than one
+        // order_item name (e.g. a renamed variant) would otherwise double-count.
+        $productBreakdown = DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->leftJoin('products', 'products.id', '=', 'order_items.product_id')
+            ->where('orders.status', '!=', 'cancelled')
+            ->whereBetween('orders.created_at', [$start, $end])
+            ->groupBy('order_items.product_id', 'products.name', 'products.stock', 'products.cost')
+            ->selectRaw('order_items.product_id,
+                COALESCE(products.name, MAX(order_items.product_name)) as product_name,
+                products.stock as stock, products.cost as cost_price,
+                SUM(order_items.quantity) as qty_sold,
+                SUM(order_items.quantity * order_items.unit_price) / SUM(order_items.quantity) as avg_sale,
+                SUM(order_items.quantity * order_items.unit_price) as gross_value')
+            ->orderByDesc('gross_value')
+            ->get();
+
         return [
             'revenue' => $revenue,
             'orderCount' => $orderCount,
@@ -517,6 +535,7 @@ class ReportController extends Controller
             'statusBreakdown' => $statusBreakdown,
             'dailySeries' => $this->ordersDailySeries($start, $end),
             'topProducts' => $topProducts,
+            'productBreakdown' => $productBreakdown,
             'paymentBreakdown' => $paymentBreakdown,
             'deliveryBreakdown' => $deliveryBreakdown,
             'couponUsage' => $couponOrders->count(),
