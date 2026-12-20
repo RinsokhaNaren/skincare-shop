@@ -122,4 +122,12 @@ return [
     'checkout_place_order' => 'ដាក់ការបញ្ជាទិញ',
     'checkout_order_summary' => 'សេចក្តីសង្ខេបការបញ្ជាទិញ',
     'checkout_shipping' => 'ការដឹកជញ្ជូន',
+
+    // Delivery method names (keyed by slug, falls back to the admin-entered name)
+    'delivery_methods' => [
+        'phnom-penh-delivery' => 'ដឹកជញ្ជូនក្នុងទីក្រុងភ្នំពេញ',
+        'provincial-delivery' => 'ដឹកជញ្ជូនទៅខេត្ត',
+        'store-pickup' => 'មកយកទំនិញនៅហាង',
+        'express-delivery' => 'ដឹកជញ្ជូនរហ័ស',
+    ],
 ];

@@ -120,7 +120,8 @@
                          {{ (string) old('delivery_method_id', $deliveryMethods->first()->id ?? '') === (string) $dm->id ? 'checked' : '' }} required>
                   <label class="form-check-label d-flex justify-content-between w-100" for="dm{{ $dm->id }}">
                     <span>
-                      <strong>{{ $dm->name }}</strong>
+                      @php($dmNameKey = 'store.delivery_methods.'.$dm->slug)
+                      <strong>{{ __($dmNameKey) !== $dmNameKey ? __($dmNameKey) : $dm->name }}</strong>
                       @if($dm->description)
                         <div class="text-muted small">{{ $dm->description }}</div>
                       @endif
