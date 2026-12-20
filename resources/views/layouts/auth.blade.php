@@ -7,10 +7,8 @@
 
   @vite(['resources/css/app.css','resources/js/app.js'])
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-
   @if(app()->getLocale() === 'km')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   @endif
 
@@ -22,38 +20,37 @@
 
 <div class="auth-shell">
 
-  {{-- Brand / editorial panel — desktop & tablet only --}}
+  {{-- Brand / feature panel — desktop & tablet only --}}
   <aside class="auth-aside">
-    <div class="auth-aside-bokeh auth-aside-bokeh-1"></div>
-    <div class="auth-aside-bokeh auth-aside-bokeh-2"></div>
-    <div class="auth-aside-bokeh auth-aside-bokeh-3"></div>
-
-    <div class="auth-aside-scene">
-      <span class="auth-bottle auth-bottle-1"><span class="auth-bottle-cap"></span></span>
-      <span class="auth-bottle auth-bottle-2"><span class="auth-bottle-cap"></span></span>
-      <span class="auth-bottle auth-bottle-3"><span class="auth-bottle-dropper"></span></span>
-    </div>
-
-    <div class="auth-aside-leaf auth-aside-leaf-1"><i class="bi bi-flower2"></i></div>
-    <div class="auth-aside-vignette"></div>
+    <div class="auth-grid-pattern"></div>
+    <div class="auth-aside-blob auth-aside-blob-1"></div>
+    <div class="auth-aside-blob auth-aside-blob-2"></div>
 
     <div class="auth-aside-content">
       <a href="{{ route('home') }}" class="auth-logo-link">
         <x-brand-logo />
       </a>
 
-      <h1 class="auth-aside-title">Skincare that fits<br>your routine.</h1>
-      <p class="auth-aside-text">Shop trusted brands, track orders, and unlock personalized skincare recommendations.</p>
+      <h1 class="auth-aside-title">Skincare that fits <em>your routine.</em></h1>
+      <p class="auth-aside-text">Shop trusted brands, track every order, and keep your favorites saved for next time.</p>
 
-      <div class="auth-feature-chips">
-        <span class="auth-chip"><i class="bi bi-truck"></i> Fast, reliable delivery</span>
-        <span class="auth-chip"><i class="bi bi-shield-check"></i> Secure checkout</span>
-        <span class="auth-chip"><i class="bi bi-heart"></i> Save items to wishlist</span>
+      <ul class="auth-aside-points">
+        <li><i class="bi bi-truck"></i> Fast, reliable delivery</li>
+        <li><i class="bi bi-shield-check"></i> Secure checkout, every time</li>
+        <li><i class="bi bi-heart"></i> Save items to your wishlist</li>
+      </ul>
+
+      <div class="auth-stat-card">
+        <div class="auth-stat-avatars">
+          <span style="background:#f472b6">S</span>
+          <span style="background:#34d399">M</span>
+          <span style="background:#fb923c">D</span>
+        </div>
+        <div>
+          <div class="auth-stat-rating"><i class="bi bi-star-fill"></i> 4.9 <span class="fw-normal">rated</span></div>
+          <div class="auth-stat-sub">By 10,000+ skincare shoppers</div>
+        </div>
       </div>
-    </div>
-
-    <div class="auth-rating-badge">
-      <i class="bi bi-star-fill"></i> 4.9 rated by 10,000+ customers
     </div>
   </aside>
 
@@ -64,11 +61,6 @@
     </a>
 
     <div class="auth-card">
-      <div class="auth-tabs">
-        <a href="{{ route('login') }}" class="auth-tab {{ request()->routeIs('login') ? 'active' : '' }}">Sign In</a>
-        <a href="{{ route('register') }}" class="auth-tab {{ request()->routeIs('register') ? 'active' : '' }}">Create Account</a>
-      </div>
-
       @if (session('status'))
         <div class="alert alert-success">{{ session('status') }}</div>
       @endif
@@ -106,33 +98,6 @@ document.addEventListener('DOMContentLoaded', function () {
       icon.classList.toggle('bi-eye-slash', isHidden);
     });
   });
-
-  const pwInput = document.getElementById('regPassword');
-  const track = document.getElementById('pwStrengthTrack');
-  const fill = document.getElementById('pwStrengthFill');
-  const label = document.getElementById('pwStrengthLabel');
-  if (pwInput && track && fill && label) {
-    pwInput.addEventListener('input', function () {
-      const v = pwInput.value;
-      let score = 0;
-      if (v.length >= 8) score++;
-      if (/[A-Z]/.test(v)) score++;
-      if (/[0-9]/.test(v)) score++;
-      if (/[^A-Za-z0-9]/.test(v)) score++;
-
-      track.classList.toggle('d-none', v.length === 0);
-      const levels = [
-        { pct: 25, cls: 'bg-danger', text: 'Weak' },
-        { pct: 50, cls: 'bg-warning', text: 'Fair' },
-        { pct: 75, cls: 'bg-info', text: 'Good' },
-        { pct: 100, cls: 'bg-success', text: 'Strong' },
-      ];
-      const lvl = levels[Math.max(score - 1, 0)];
-      fill.style.width = lvl.pct + '%';
-      fill.className = 'pw-strength-fill ' + lvl.cls;
-      label.textContent = lvl.text;
-    });
-  }
 });
 </script>
 

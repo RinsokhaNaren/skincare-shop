@@ -34,13 +34,9 @@
         <i class="bi bi-eye"></i>
       </button>
     </div>
-    <div id="pwStrengthTrack" class="pw-strength-track d-none">
-      <span id="pwStrengthFill" class="pw-strength-fill"></span>
-    </div>
-    <span id="pwStrengthLabel" class="pw-strength-label"></span>
   </div>
 
-  <div class="mb-3">
+  <div class="mb-4">
     <label class="form-label">Confirm password</label>
     <div class="input-group input-group-lg">
       <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
@@ -51,13 +47,15 @@
     </div>
   </div>
 
-  <div class="form-check mb-4">
-    <input class="form-check-input" type="checkbox" id="agreeTerms" required>
-    <label class="form-check-label small" for="agreeTerms">
-      I agree to the <a href="#" class="fw-semibold">Terms &amp; Privacy Policy</a>
-    </label>
-  </div>
-
   <button class="btn btn-auth btn-lg w-100">Create account</button>
+
+  <p class="text-center text-muted mt-3 mb-0" style="font-size:.78rem;">
+    By creating an account, you agree to our Terms &amp; Privacy Policy.
+  </p>
+
+  <div class="text-center mt-4">
+    <span class="text-muted small">Already have an account?</span>
+    <a class="text-decoration-none fw-semibold small" href="{{ route('login') }}">Login</a>
+  </div>
 </form>
 @endsection
