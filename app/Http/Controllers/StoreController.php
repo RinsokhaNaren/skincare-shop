@@ -25,7 +25,7 @@ class StoreController extends Controller
             ->take(8)
             ->get();
 
-        $categories = Category::orderBy('name')->take(6)->get();
+        $categories = Category::orderBy('name')->get();
 
         // ✅ Latest blog posts (brief preview, like the product grid)
         $latestPosts = BlogPost::published()
