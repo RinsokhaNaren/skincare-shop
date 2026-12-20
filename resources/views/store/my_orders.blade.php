@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<h3>My Orders</h3>
+<h3>{{ __('store.orders_title') }}</h3>
 
 @if($orders->count() == 0)
-  <div class="alert alert-info">No orders yet.</div>
+  <div class="alert alert-info">{{ __('store.orders_empty') }}</div>
 @else
 
   @foreach($orders as $order)
@@ -14,7 +14,7 @@
         {{-- HEADER --}}
         <div class="d-flex justify-content-between align-items-center">
           <div>
-            <strong>Order #{{ $order->id }}</strong>
+            <strong>{{ __('store.orders_order_prefix') }}{{ $order->id }}</strong>
             <div class="text-muted small">
               {{ $order->created_at->format('Y-m-d H:i') }}
             </div>
@@ -44,7 +44,7 @@
 
         {{-- TOTAL --}}
         <div class="d-flex justify-content-between align-items-center">
-          <strong>Total</strong>
+          <strong>{{ __('store.order_total_label') }}</strong>
           <div class="text-end">
             <strong>${{ number_format($order->total, 2) }}</strong>
             <div class="text-muted small">≈ {{ \App\Support\Currency::formatKhr($order->total) }}</div>
@@ -55,13 +55,13 @@
         <div class="d-flex gap-2 mt-3">
           <a href="{{ route('orders.show', $order) }}"
              class="btn btn-sm btn-outline-dark">
-            View
+            {{ __('store.orders_view') }}
           </a>
 
           <a href="{{ route('orders.invoice', $order) }}"
              target="_blank"
              class="btn btn-sm btn-outline-secondary">
-            Invoice
+            {{ __('store.orders_invoice') }}
           </a>
         </div>
 

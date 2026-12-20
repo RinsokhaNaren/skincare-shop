@@ -53,7 +53,7 @@
       </div>
 
       <div class="col-12 col-md-1 d-grid">
-        <button class="btn btn-dark">Go</button>
+        <button class="btn btn-dark">{{ __('store.products_go') }}</button>
       </div>
 
       {{-- Clear filters (only show if any filter is active) --}}

@@ -2,11 +2,11 @@
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-2">
-  <h3 class="mb-0">My Wishlist</h3>
+  <h3 class="mb-0">{{ __('store.wishlist_title') }}</h3>
 </div>
 
 @if($items->count() === 0)
-  <div class="alert alert-info">Your wishlist is empty.</div>
+  <div class="alert alert-info">{{ __('store.wishlist_empty') }}</div>
 @else
   <div class="row g-3">
     @foreach($items as $item)
@@ -28,26 +28,26 @@
             <div class="d-flex justify-content-between">
               <x-price :amount="$p->price" :khr="false" />
               <span class="badge {{ $p->stock>0?'bg-success':'bg-secondary' }}">
-                {{ $p->stock>0?'In stock':'Out' }}
+                {{ $p->stock>0 ? __('store.wishlist_in_stock') : __('store.wishlist_out') }}
               </span>
             </div>
           </div>
 
           <div class="card-footer bg-white border-0 d-grid gap-2">
-            <a href="{{ route('products.show',$p->slug) }}" class="btn btn-sm btn-outline-dark">View</a>
+            <a href="{{ route('products.show',$p->slug) }}" class="btn btn-sm btn-outline-dark">{{ __('store.orders_view') }}</a>
 
             <form method="POST" action="{{ route('cart.add',$p) }}">
               @csrf
               <input type="hidden" name="qty" value="1">
               <button class="btn btn-sm btn-dark" {{ $p->stock==0 ? 'disabled' : '' }}>
-                {{ $p->stock==0 ? 'Out of stock' : 'Add to Cart' }}
+                {{ $p->stock==0 ? __('store.product_out_of_stock') : __('store.product_add_to_cart') }}
               </button>
             </form>
 
             <form method="POST" action="{{ route('wishlist.remove',$item) }}"
-                  onsubmit="return confirm('Remove from wishlist?')">
+                  onsubmit="return confirm('{{ __('store.wishlist_remove_confirm') }}')">
               @csrf
-              <button class="btn btn-sm btn-outline-danger">Remove</button>
+              <button class="btn btn-sm btn-outline-danger">{{ __('store.wishlist_remove') }}</button>
             </form>
           </div>
         </div>

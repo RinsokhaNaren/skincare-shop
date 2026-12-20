@@ -59,7 +59,10 @@ class Order extends Model
 
     public function statusLabel(): string
     {
-        return ucfirst($this->status);
+        $key = 'store.order_status.'.$this->status;
+        $label = __($key);
+
+        return $label !== $key ? $label : ucfirst($this->status);
     }
 }
 

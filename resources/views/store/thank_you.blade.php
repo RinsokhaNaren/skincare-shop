@@ -3,19 +3,19 @@
 @section('content')
 <div class="card">
   <div class="card-body text-center">
-    <h3 class="mb-2">Thank you! </h3>
-    <p class="text-muted mb-1">Your order has been placed successfully.</p>
+    <h3 class="mb-2">{{ __('store.thankyou_title') }}</h3>
+    <p class="text-muted mb-1">{{ __('store.thankyou_message') }}</p>
 
     <div class="my-3">
-      <div><strong>Order ID:</strong> #{{ $order->id }}</div>
-      <div><strong>Total:</strong> ${{ number_format($order->total,2) }}</div>
+      <div><strong>{{ __('store.thankyou_order_id') }}:</strong> #{{ $order->id }}</div>
+      <div><strong>{{ __('store.order_total_label') }}:</strong> ${{ number_format($order->total,2) }}</div>
       <div class="text-muted small">≈ {{ \App\Support\Currency::formatKhr($order->total) }}</div>
-      <div><strong>Payment:</strong> {{ $order->paymentMethod->name ?? strtoupper($order->payment_method) }} ({{ strtoupper($order->payment_status) }})</div>
+      <div><strong>{{ __('store.thankyou_payment') }}:</strong> {{ $order->paymentMethod->name ?? strtoupper($order->payment_method) }} ({{ strtoupper($order->payment_status) }})</div>
     </div>
 
     <div class="d-flex gap-2 justify-content-center">
-      <a class="btn btn-dark" href="{{ route('orders.show',$order) }}">View Order</a>
-      <a class="btn btn-outline-secondary" href="{{ route('products.index') }}">Continue Shopping</a>
+      <a class="btn btn-dark" href="{{ route('orders.show',$order) }}">{{ __('store.thankyou_view_order') }}</a>
+      <a class="btn btn-outline-secondary" href="{{ route('products.index') }}">{{ __('store.thankyou_continue_shopping') }}</a>
     </div>
   </div>
 </div>

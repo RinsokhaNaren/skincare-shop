@@ -39,7 +39,7 @@
                   <div>
                     <div class="fw-semibold">{{ $item['name'] }}</div>
                     @if(!empty($item['variant_id']))
-                      <span class="badge bg-primary">Variant</span>
+                      <span class="badge bg-primary">{{ __('store.cart_variant_badge') }}</span>
                     @endif
                   </div>
                 </div>

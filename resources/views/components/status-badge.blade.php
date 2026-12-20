@@ -12,6 +12,9 @@
   ];
 
   $class = $map[$s] ?? 'bg-dark';
+
+  $statusKey = 'store.order_status.'.$s;
+  $label = __($statusKey) !== $statusKey ? __($statusKey) : ucfirst($s);
 @endphp
 
-<span class="badge {{ $class }} text-uppercase">{{ $s }}</span>
+<span class="badge {{ $class }} text-uppercase">{{ $label }}</span>

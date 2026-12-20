@@ -9,14 +9,14 @@
     @else
       <div class="bg-light d-flex align-items-center justify-content-center"
            style="height:220px;">
-        <span class="text-muted">No image</span>
+        <span class="text-muted">{{ __('store.blog_no_image') }}</span>
       </div>
     @endif
 
     <div class="card-body">
       <div class="d-flex justify-content-between align-items-center mb-2">
         <span class="badge bg-primary">
-          {{ $p->category->name ?? 'General' }}
+          {{ $p->category->name ?? __('store.blog_general') }}
         </span>
         <span class="text-muted small">
           {{ optional($p->published_at)->format('Y-m-d') ?? $p->created_at->format('Y-m-d') }}
@@ -33,7 +33,7 @@
     <div class="card-footer bg-white border-0">
       <div class="d-flex justify-content-between align-items-center">
         <span class="text-muted small">
-          By {{ $p->author->name ?? 'BN Cosmetic' }}
+          {{ __('store.blog_by') }} {{ $p->author->name ?? 'BN Cosmetic' }}
         </span>
         <span class="text-muted small">
           👁 {{ $p->views }}

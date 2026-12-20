@@ -52,7 +52,7 @@
               @endif
               @if($b->button_url)
                 <a class="btn btn-dark" href="{{ $b->button_url }}">
-                  {{ $b->button_text ?? 'Shop Now' }}
+                  {{ $b->button_text ?? __('store.home_shop_now') }}
                 </a>
               @endif
             </div>
@@ -63,12 +63,12 @@
 
     <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
       <span class="carousel-control-prev-icon"></span>
-      <span class="visually-hidden">Previous</span>
+      <span class="visually-hidden">{{ __('store.carousel_previous') }}</span>
     </button>
 
     <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
       <span class="carousel-control-next-icon"></span>
-      <span class="visually-hidden">Next</span>
+      <span class="visually-hidden">{{ __('store.carousel_next') }}</span>
     </button>
   </div>
 
@@ -131,7 +131,7 @@
 <div class="d-flex justify-content-between align-items-end mb-2">
   <div>
     <h4 class="mb-0 fw-bold">{{ __('store.home_featured') }}</h4>
-    <div class="soft-muted small">Popular products customers love</div>
+    <div class="soft-muted small">{{ __('store.home_featured_subtitle') }}</div>
   </div>
   <a class="text-decoration-none fw-semibold" href="{{ route('products.index') }}">{{ __('store.home_view_all') }}</a>
 </div>

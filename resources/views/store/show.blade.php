@@ -6,13 +6,13 @@
     @php $gallery = $product->galleryPaths(); @endphp
     @if($gallery->isEmpty())
       <div class="card">
-        <div class="bg-light rounded-4 p-5 text-center">No Image</div>
+        <div class="bg-light rounded-4 p-5 text-center">{{ __('store.product_no_image') }}</div>
       </div>
     @else
       <div class="product-gallery" data-product-gallery>
         <div class="product-gallery-main" data-gallery-main>
           <img src="{{ asset('storage/'.$gallery->first()) }}" alt="{{ $product->name }}" data-gallery-image>
-          <span class="product-gallery-zoom-hint"><i class="bi bi-zoom-in"></i> Tap to zoom</span>
+          <span class="product-gallery-zoom-hint"><i class="bi bi-zoom-in"></i> {{ __('store.product_tap_zoom') }}</span>
         </div>
 
         @if($gallery->count() > 1)
@@ -38,8 +38,8 @@
     <h2 class="fw-bold">{{ $product->name }}</h2>
 
     <div class="d-flex align-items-center gap-2 mb-2">
-      <span class="badge bg-dark">{{ $avgRating > 0 ? $avgRating.'/5' : 'No rating' }}</span>
-      <span class="soft-muted">({{ $reviewsCount }} reviews)</span>
+      <span class="badge bg-dark">{{ $avgRating > 0 ? $avgRating.'/5' : __('store.product_no_rating') }}</span>
+      <span class="soft-muted">({{ __('store.product_reviews_count', ['count' => $reviewsCount]) }})</span>
     </div>
 
     <x-price :amount="$product->price" class="fs-3 fw-bold mb-3 d-block" />
@@ -48,10 +48,10 @@
 
     <div class="mb-3">
       @if($product->variants->count())
-        <span class="badge bg-primary">Options available</span>
+        <span class="badge bg-primary">{{ __('store.product_options_available') }}</span>
       @else
         <span class="badge {{ $product->stock>0?'bg-success':'bg-secondary' }}">
-          {{ $product->stock>0 ? 'In stock: '.$product->stock : 'Out of stock' }}
+          {{ $product->stock>0 ? __('store.product_in_stock_prefix').': '.$product->stock : __('store.product_out_of_stock') }}
         </span>
       @endif
     </div>
@@ -63,23 +63,23 @@
 
           @if($product->variants->count())
             <div class="mb-2">
-              <label class="form-label fw-semibold">Choose option</label>
+              <label class="form-label fw-semibold">{{ __('store.product_choose_option') }}</label>
               <select name="variant_id" class="form-select" required>
-                <option value="">-- Select --</option>
+                <option value="">{{ __('store.product_select_placeholder') }}</option>
                 @foreach($product->variants as $v)
                   <option value="{{ $v->id }}" @disabled($v->stock == 0)>
-                    {{ $v->name }} — ${{ number_format($v->price,2) }} / {{ \App\Support\Currency::formatKhr($v->price) }} (Stock: {{ $v->stock }})
+                    {{ $v->name }} — ${{ number_format($v->price,2) }} / {{ \App\Support\Currency::formatKhr($v->price) }} ({{ __('store.product_stock_label') }}: {{ $v->stock }})
                   </option>
                 @endforeach
               </select>
-              <div class="small soft-muted mt-1">Option products must be selected before adding to cart.</div>
+              <div class="small soft-muted mt-1">{{ __('store.product_variant_note') }}</div>
             </div>
           @endif
 
           <div class="d-flex gap-2">
             <input type="number" name="qty" value="1" min="1" class="form-control" style="max-width:140px;">
             <button class="btn btn-dark w-100">
-              Add to cart
+              {{ __('store.product_add_to_cart') }}
             </button>
           </div>
         </form>
@@ -88,12 +88,12 @@
           <form method="POST" action="{{ route('wishlist.toggle', $product) }}" class="mt-2">
             @csrf
             <button class="btn btn-outline-dark w-100">
-              <i class="bi bi-heart me-1"></i> Wishlist
+              <i class="bi bi-heart me-1"></i> {{ __('store.product_wishlist') }}
             </button>
           </form>
         @else
           <a class="btn btn-outline-dark w-100 mt-2" href="{{ route('login') }}">
-            <i class="bi bi-heart me-1"></i> Login to wishlist
+            <i class="bi bi-heart me-1"></i> {{ __('store.product_login_wishlist') }}
           </a>
         @endauth
       </div>
@@ -102,40 +102,40 @@
 </div>
 
 <hr class="my-4">
-<h4 class="fw-bold">Reviews</h4>
+<h4 class="fw-bold">{{ __('store.product_reviews_title') }}</h4>
 
 @auth
   <div class="card mb-3">
     <div class="card-body">
-      <h6 class="mb-2 fw-semibold">Write a review</h6>
+      <h6 class="mb-2 fw-semibold">{{ __('store.product_write_review') }}</h6>
       <form method="POST" action="{{ route('reviews.store', $product->slug) }}">
         @csrf
         <div class="row g-2">
           <div class="col-md-3">
-            <label class="form-label">Rating</label>
+            <label class="form-label">{{ __('store.product_rating_label') }}</label>
             <select name="rating" class="form-select" required>
-              <option value="">Select</option>
+              <option value="">{{ __('store.product_select') }}</option>
               @for($i=5;$i>=1;$i--)
-                <option value="{{ $i }}" @selected(old('rating')==$i)>{{ $i }} star</option>
+                <option value="{{ $i }}" @selected(old('rating')==$i)>{{ $i }} {{ __('store.product_star') }}</option>
               @endfor
             </select>
           </div>
           <div class="col-md-9">
-            <label class="form-label">Comment (optional)</label>
-            <input name="comment" class="form-control" value="{{ old('comment') }}" placeholder="Your experience...">
+            <label class="form-label">{{ __('store.product_comment_label') }}</label>
+            <input name="comment" class="form-control" value="{{ old('comment') }}" placeholder="{{ __('store.product_comment_placeholder') }}">
           </div>
         </div>
-        <button class="btn btn-dark mt-2">Submit</button>
-        <div class="small soft-muted mt-1">Admin approval required.</div>
+        <button class="btn btn-dark mt-2">{{ __('store.product_submit') }}</button>
+        <div class="small soft-muted mt-1">{{ __('store.product_admin_approval') }}</div>
       </form>
     </div>
   </div>
 @else
-  <div class="alert alert-info">Please <a href="{{ route('login') }}">login</a> to write a review.</div>
+  <div class="alert alert-info">{!! __('store.product_login_to_review', ['link' => '<a href="'.route('login').'">'.__('store.product_login_link_text').'</a>']) !!}</div>
 @endauth
 
 @if($approvedReviews->count() === 0)
-  <div class="soft-muted">No approved reviews yet.</div>
+  <div class="soft-muted">{{ __('store.product_no_reviews') }}</div>
 @else
   @foreach($approvedReviews as $r)
     <div class="card mb-2">

@@ -13,7 +13,7 @@
         <img src="{{ asset('storage/'.$p->image_path) }}" class="card-img-top product-img" alt="{{ $p->name }}">
       @else
         <div class="bg-light product-img d-flex align-items-center justify-content-center">
-          <span class="text-muted">No Image</span>
+          <span class="text-muted">{{ __('store.product_no_image') }}</span>
         </div>
       @endif
     </a>
@@ -24,19 +24,19 @@
 
         <div class="d-flex gap-1 flex-wrap justify-content-end">
           @if($isNew)
-            <span class="badge bg-warning text-dark">New</span>
+            <span class="badge bg-warning text-dark">{{ __('store.product_badge_new') }}</span>
           @endif
           <span class="badge {{ $hasVariants ? 'bg-primary' : ($p->stock > 0 ? 'bg-success' : 'bg-secondary') }}">
-            {{ $hasVariants ? 'Options' : ($p->stock > 0 ? 'In stock' : 'Out') }}
+            {{ $hasVariants ? __('store.product_badge_options') : ($p->stock > 0 ? __('store.wishlist_in_stock') : __('store.wishlist_out')) }}
           </span>
         </div>
       </div>
 
       <div class="small soft-muted mt-1 mb-2">
         @if($cnt)
-          {{ $avg }}/5 <span class="text-muted">({{ $cnt }} reviews)</span>
+          {{ $avg }}/5 <span class="text-muted">({{ __('store.product_reviews_count', ['count' => $cnt]) }})</span>
         @else
-          No reviews
+          {{ __('store.product_no_reviews_short') }}
         @endif
       </div>
 
