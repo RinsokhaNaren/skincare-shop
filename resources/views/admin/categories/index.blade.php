@@ -5,6 +5,7 @@
   <a class="btn btn-sm btn-dark" href="{{ route('admin.categories.create') }}">+ Add</a>
 </div>
 
+<div class="table-responsive">
 <table class="table mt-2 align-middle">
   <thead><tr><th width="60"></th><th>Name</th><th>Slug</th><th width="160"></th></tr></thead>
   <tbody>
@@ -30,5 +31,6 @@
   @endforeach
   </tbody>
 </table>
+</div>
 {{ $categories->links() }}
 @endsection
