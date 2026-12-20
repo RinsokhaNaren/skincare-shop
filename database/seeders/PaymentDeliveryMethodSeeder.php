@@ -87,6 +87,15 @@ class PaymentDeliveryMethodSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 3,
             ],
+            [
+                'name' => 'Express Delivery',
+                'slug' => 'express-delivery',
+                'description' => 'Same-day delivery within Phnom Penh for orders placed before 2pm.',
+                'shipping_fee' => 3.00,
+                'coverage' => 'Phnom Penh (same-day)',
+                'is_active' => true,
+                'sort_order' => 4,
+            ],
         ];
 
         foreach ($deliveryMethods as $method) {

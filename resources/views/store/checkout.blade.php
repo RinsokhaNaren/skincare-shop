@@ -74,9 +74,15 @@
             </div>
 
             <div class="col-12">
-              <label class="form-label">{{ __('store.checkout_address') }}</label>
-              <input name="address_line" class="form-control"
+              <div class="d-flex justify-content-between align-items-center">
+                <label class="form-label mb-0" for="address_line">{{ __('store.checkout_address') }}</label>
+                <button type="button" id="use-my-location" class="btn btn-sm btn-outline-dark">
+                  <i class="bi bi-geo-alt me-1"></i>Use my current location
+                </button>
+              </div>
+              <input name="address_line" id="address_line" class="form-control mt-2"
                      value="{{ old('address_line', $address->address_line ?? '') }}" required>
+              <div class="small mt-1" id="location-status"></div>
             </div>
 
             <div class="col-md-6">
@@ -261,7 +267,11 @@
 
 <script>
 (function () {
+  var provinces = @json($provinces);
   var provinceSelect = document.getElementById('province');
+  var addressInput = document.getElementById('address_line');
+  var locateBtn = document.getElementById('use-my-location');
+  var locationStatus = document.getElementById('location-status');
   var deliveryOptions = document.querySelectorAll('.delivery-option');
   var deliveryRadios = document.querySelectorAll('.delivery-radio');
   var subtotalUsd = parseFloat(document.getElementById('summary-subtotal').dataset.usd || '0');
@@ -339,6 +349,71 @@
   if (provinceSelect) {
     provinceSelect.addEventListener('change', filterDeliveryByProvince);
     filterDeliveryByProvince();
+  }
+
+  function matchProvince(text) {
+    if (!text) return null;
+    var normalized = text.toLowerCase();
+    for (var i = 0; i < provinces.length; i++) {
+      if (normalized.indexOf(provinces[i].toLowerCase()) !== -1) {
+        return provinces[i];
+      }
+    }
+    return null;
+  }
+
+  if (locateBtn) {
+    locateBtn.addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        locationStatus.className = 'small mt-1 text-danger';
+        locationStatus.textContent = 'Your browser does not support location detection. Please fill the address manually.';
+        return;
+      }
+
+      locateBtn.disabled = true;
+      locationStatus.className = 'small mt-1 text-muted';
+      locationStatus.textContent = 'Detecting your location...';
+
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = pos.coords.latitude;
+        var lon = pos.coords.longitude;
+
+        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lon)
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            var addr = data.address || {};
+            var province = matchProvince(addr.state || addr.county || addr.city || addr.region || data.display_name);
+
+            var street = [addr.house_number, addr.road || addr.suburb || addr.village || addr.neighbourhood]
+              .filter(Boolean).join(' ');
+
+            if (street && addressInput && !addressInput.value) {
+              addressInput.value = street;
+            }
+
+            if (province && provinceSelect) {
+              provinceSelect.value = province;
+              provinceSelect.dispatchEvent(new Event('change'));
+              locationStatus.className = 'small mt-1 text-success';
+              locationStatus.textContent = 'Location detected: ' + province + '. Please double-check your address above.';
+            } else {
+              locationStatus.className = 'small mt-1 text-warning';
+              locationStatus.textContent = 'Got your location, but could not match a province automatically. Please select it manually.';
+            }
+          })
+          .catch(function () {
+            locationStatus.className = 'small mt-1 text-danger';
+            locationStatus.textContent = 'Could not look up your address. Please fill the fields manually.';
+          })
+          .finally(function () {
+            locateBtn.disabled = false;
+          });
+      }, function () {
+        locateBtn.disabled = false;
+        locationStatus.className = 'small mt-1 text-danger';
+        locationStatus.textContent = 'Location permission denied. Please fill the address manually.';
+      }, { timeout: 10000 });
+    });
   }
 
   deliveryRadios.forEach(function (radio) {
