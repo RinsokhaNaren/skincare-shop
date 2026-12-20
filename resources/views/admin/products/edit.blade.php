@@ -108,10 +108,10 @@
             <form method="POST" action="{{ route('admin.products.variants.update', [$product, $v]) }}">
               @csrf
               @method('PUT') {{-- Assuming update uses PUT/PATCH --}}
-              <td><input name="name" class="form-control" value="{{ $v->name }}" required></td>
-              <td><input name="sku" class="form-control" value="{{ $v->sku }}"></td>
-              <td><input name="price" type="number" step="0.01" class="form-control text-end" value="{{ $v->price }}" required></td>
-              <td><input name="stock" type="number" class="form-control text-end" value="{{ $v->stock }}" required></td>
+              <td><input name="name" class="form-control" style="min-width:110px" value="{{ $v->name }}" required></td>
+              <td><input name="sku" class="form-control" style="min-width:80px" value="{{ $v->sku }}"></td>
+              <td><input name="price" type="number" step="0.01" class="form-control text-end" style="min-width:70px" value="{{ $v->price }}" required></td>
+              <td><input name="stock" type="number" class="form-control text-end" style="min-width:70px" value="{{ $v->stock }}" required></td>
               <td class="text-center">
                 <input type="checkbox" name="is_active" value="1" {{ $v->is_active ? 'checked' : '' }}>
               </td>
