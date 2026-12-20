@@ -110,7 +110,7 @@
           <div class="sidebar-title mt-3">Operations</div>
 
           @php
-            $operationsGroupRoutes = ['admin.suppliers','admin.staff','admin.customers','admin.warehouses','admin.purchases','admin.sales','admin.returns'];
+            $operationsGroupRoutes = ['admin.suppliers','admin.staff','admin.customers','admin.warehouses','admin.purchases'];
             $operationsGroupActive = collect($operationsGroupRoutes)->contains(fn($name) => str_starts_with($r ?? '', $name));
           @endphp
 
@@ -138,12 +138,6 @@
               </a>
               <a class="nav-link nav-sublink {{ $is('admin.purchases') }}" href="{{ route('admin.purchases.index') }}">
                 <i class="bi bi-box-arrow-in-down"></i> Purchases
-              </a>
-              <a class="nav-link nav-sublink {{ $is('admin.sales') }}" href="{{ route('admin.sales.index') }}">
-                <i class="bi bi-receipt-cutoff"></i> Sales
-              </a>
-              <a class="nav-link nav-sublink {{ $is('admin.returns') }}" href="{{ route('admin.returns.index') }}">
-                <i class="bi bi-arrow-counterclockwise"></i> Returns
               </a>
             </div>
           </div>
