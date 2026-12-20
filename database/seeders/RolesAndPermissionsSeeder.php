@@ -44,6 +44,21 @@ class RolesAndPermissionsSeeder extends Seeder
             'payment-methods.view', 'payment-methods.edit',
             'pickup-locations.view', 'pickup-locations.edit',
             'settings.view', 'settings.edit',
+            // Brands — master data, same tier as categories
+            'brands.view', 'brands.edit',
+            // Stock management / operations — admin-only by default, since
+            // these expose supplier/staff/customer contact info and let
+            // anyone with access adjust stock ledgers.
+            'suppliers.view', 'suppliers.edit',
+            'staff.view', 'staff.edit',
+            'customers.view', 'customers.edit',
+            'warehouses.view', 'warehouses.edit',
+            'purchases.view', 'purchases.create', 'purchases.delete',
+            'sales.view', 'sales.create', 'sales.delete',
+            'returns.view', 'returns.create', 'returns.delete',
+            // Financial/stock reports — admin-only by default, same
+            // reasoning as settings/payment-methods above.
+            'reports.view',
         ];
 
         foreach ($permissions as $p) {

@@ -299,21 +299,27 @@ Route::prefix('admin')
             ->name('categories.destroy');
 
         Route::get('brands', [BrandController::class, 'index'])
+            ->middleware('permission:brands.view')
             ->name('brands.index');
 
         Route::get('brands/create', [BrandController::class, 'create'])
+            ->middleware('permission:brands.edit')
             ->name('brands.create');
 
         Route::post('brands', [BrandController::class, 'store'])
+            ->middleware('permission:brands.edit')
             ->name('brands.store');
 
         Route::get('brands/{brand}/edit', [BrandController::class, 'edit'])
+            ->middleware('permission:brands.edit')
             ->name('brands.edit');
 
         Route::put('brands/{brand}', [BrandController::class, 'update'])
+            ->middleware('permission:brands.edit')
             ->name('brands.update');
 
         Route::delete('brands/{brand}', [BrandController::class, 'destroy'])
+            ->middleware('permission:brands.edit')
             ->name('brands.destroy');
 
                 /*
@@ -325,36 +331,54 @@ Route::prefix('admin')
         // Suppliers — simple master-data CRUD, no detail view
         Route::resource('suppliers', SupplierController::class)
             ->except(['show'])
+            ->middlewareFor('index', 'permission:suppliers.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:suppliers.edit')
             ->names('suppliers');
 
         // Staff — simple master-data CRUD, no detail view
         Route::resource('staff', StaffController::class)
             ->except(['show'])
+            ->middlewareFor('index', 'permission:staff.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:staff.edit')
             ->names('staff');
 
-        // Customers — simple master-data CRUD, no detail view
+        // Customers — simple master-data CRUD, no detail view. Holds customer
+        // PII (name/phone/address), so gated like the other sensitive areas.
         Route::resource('customers', CustomerController::class)
             ->except(['show'])
+            ->middlewareFor('index', 'permission:customers.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:customers.edit')
             ->names('customers');
 
         // Warehouses — simple master-data CRUD, no detail view
         Route::resource('warehouses', WarehouseController::class)
             ->except(['show'])
+            ->middlewareFor('index', 'permission:warehouses.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:warehouses.edit')
             ->names('warehouses');
 
         // Purchases — immutable ledger entries (delete + recreate to correct), no edit
         Route::resource('purchases', PurchaseController::class)
             ->except(['edit', 'update'])
+            ->middlewareFor(['index', 'show'], 'permission:purchases.view')
+            ->middlewareFor(['create', 'store'], 'permission:purchases.create')
+            ->middlewareFor('destroy', 'permission:purchases.delete')
             ->names('purchases');
 
         // Sales — immutable ledger entries (delete + recreate to correct), no edit
         Route::resource('sales', SaleController::class)
             ->except(['edit', 'update'])
+            ->middlewareFor(['index', 'show'], 'permission:sales.view')
+            ->middlewareFor(['create', 'store'], 'permission:sales.create')
+            ->middlewareFor('destroy', 'permission:sales.delete')
             ->names('sales');
 
         // Returns — immutable ledger entries (delete + recreate to correct), no edit
         Route::resource('returns', ReturnController::class)
             ->except(['edit', 'update'])
+            ->middlewareFor(['index', 'show'], 'permission:returns.view')
+            ->middlewareFor(['create', 'store'], 'permission:returns.create')
+            ->middlewareFor('destroy', 'permission:returns.delete')
             ->names('returns');
 
         /*
@@ -363,37 +387,41 @@ Route::prefix('admin')
         |--------------------------------------------------------------------------
         */
 
-        Route::get('reports/stock', [ReportController::class, 'stock'])
-            ->name('reports.stock');
+        // Financial/stock reports — single permission covers browsing and
+        // exporting all of them, since they expose the same sensitive data.
+        Route::middleware('permission:reports.view')->group(function () {
+            Route::get('reports/stock', [ReportController::class, 'stock'])
+                ->name('reports.stock');
 
-        Route::get('reports/purchases', [ReportController::class, 'purchases'])
-            ->name('reports.purchases');
+            Route::get('reports/purchases', [ReportController::class, 'purchases'])
+                ->name('reports.purchases');
 
-        Route::get('reports/sales', [ReportController::class, 'sales'])
-            ->name('reports.sales');
+            Route::get('reports/sales', [ReportController::class, 'sales'])
+                ->name('reports.sales');
 
-        Route::get('reports/returns', [ReportController::class, 'returns'])
-            ->name('reports.returns');
+            Route::get('reports/returns', [ReportController::class, 'returns'])
+                ->name('reports.returns');
 
-        Route::get('reports/stock/export-csv', [ReportController::class, 'exportStockCsv'])
-            ->name('reports.stock.export-csv');
-        Route::get('reports/stock/export-pdf', [ReportController::class, 'exportStockPdf'])
-            ->name('reports.stock.export-pdf');
+            Route::get('reports/stock/export-csv', [ReportController::class, 'exportStockCsv'])
+                ->name('reports.stock.export-csv');
+            Route::get('reports/stock/export-pdf', [ReportController::class, 'exportStockPdf'])
+                ->name('reports.stock.export-pdf');
 
-        Route::get('reports/purchases/export-csv', [ReportController::class, 'exportPurchasesCsv'])
-            ->name('reports.purchases.export-csv');
-        Route::get('reports/purchases/export-pdf', [ReportController::class, 'exportPurchasesPdf'])
-            ->name('reports.purchases.export-pdf');
+            Route::get('reports/purchases/export-csv', [ReportController::class, 'exportPurchasesCsv'])
+                ->name('reports.purchases.export-csv');
+            Route::get('reports/purchases/export-pdf', [ReportController::class, 'exportPurchasesPdf'])
+                ->name('reports.purchases.export-pdf');
 
-        Route::get('reports/sales/export-csv', [ReportController::class, 'exportSalesCsv'])
-            ->name('reports.sales.export-csv');
-        Route::get('reports/sales/export-pdf', [ReportController::class, 'exportSalesPdf'])
-            ->name('reports.sales.export-pdf');
+            Route::get('reports/sales/export-csv', [ReportController::class, 'exportSalesCsv'])
+                ->name('reports.sales.export-csv');
+            Route::get('reports/sales/export-pdf', [ReportController::class, 'exportSalesPdf'])
+                ->name('reports.sales.export-pdf');
 
-        Route::get('reports/returns/export-csv', [ReportController::class, 'exportReturnsCsv'])
-            ->name('reports.returns.export-csv');
-        Route::get('reports/returns/export-pdf', [ReportController::class, 'exportReturnsPdf'])
-            ->name('reports.returns.export-pdf');
+            Route::get('reports/returns/export-csv', [ReportController::class, 'exportReturnsCsv'])
+                ->name('reports.returns.export-csv');
+            Route::get('reports/returns/export-pdf', [ReportController::class, 'exportReturnsPdf'])
+                ->name('reports.returns.export-pdf');
+        });
 
         // No detail view for any of these — edit covers it. Gated per-action
         // like the rest of the admin area: .view for browsing, .edit for
