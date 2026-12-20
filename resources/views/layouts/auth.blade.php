@@ -24,8 +24,17 @@
 
   {{-- Brand / editorial panel — desktop & tablet only --}}
   <aside class="auth-aside">
+    <div class="auth-aside-bokeh auth-aside-bokeh-1"></div>
+    <div class="auth-aside-bokeh auth-aside-bokeh-2"></div>
+    <div class="auth-aside-bokeh auth-aside-bokeh-3"></div>
+
+    <div class="auth-aside-scene">
+      <span class="auth-bottle auth-bottle-1"><span class="auth-bottle-cap"></span></span>
+      <span class="auth-bottle auth-bottle-2"><span class="auth-bottle-cap"></span></span>
+      <span class="auth-bottle auth-bottle-3"><span class="auth-bottle-dropper"></span></span>
+    </div>
+
     <div class="auth-aside-leaf auth-aside-leaf-1"><i class="bi bi-flower2"></i></div>
-    <div class="auth-aside-leaf auth-aside-leaf-2"><i class="bi bi-flower1"></i></div>
     <div class="auth-aside-vignette"></div>
 
     <div class="auth-aside-content">

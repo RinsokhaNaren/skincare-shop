@@ -533,25 +533,75 @@ body{
   justify-content: space-between;
   padding: 3.25rem 3rem;
   overflow: hidden;
+  /* Recreated "photographed flatlay" look in CSS: no lifestyle photo
+     asset exists in the project, so this simulates one — diffused warm
+     light top-left, a soft surface gradient, and CSS-built bottle props
+     anchored bottom. Swap for a real photo (background-image on this
+     rule) the moment suitable product photography is available. */
   background:
-    radial-gradient(640px 480px at 110% 0%, rgba(201,162,106,.35), transparent 60%),
-    linear-gradient(165deg, var(--auth-warm-700) 0%, var(--auth-warm-900) 100%);
+    radial-gradient(900px 620px at 8% 0%, rgba(255,224,178,.28), transparent 55%),
+    radial-gradient(520px 420px at 95% 10%, rgba(201,162,106,.22), transparent 60%),
+    linear-gradient(160deg, #5c4631 0%, var(--auth-warm-700) 38%, var(--auth-warm-900) 100%);
   font-family: 'Playfair Display', Georgia, serif;
 }
+.auth-aside-bokeh{
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(26px);
+  background: radial-gradient(circle, rgba(255,232,196,.5), transparent 70%);
+}
+.auth-aside-bokeh-1{ width: 220px; height: 220px; top: 8%; right: 12%; }
+.auth-aside-bokeh-2{ width: 140px; height: 140px; top: 46%; right: 28%; opacity: .6; }
+.auth-aside-bokeh-3{ width: 180px; height: 180px; bottom: 14%; right: -30px; opacity: .5; }
+
+.auth-aside-scene{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 38%;
+  pointer-events: none;
+}
+.auth-bottle{
+  position: absolute;
+  bottom: 7%;
+  border-radius: 10px 10px 4px 4px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35);
+}
+.auth-bottle-1{
+  left: 56%;
+  width: 60px; height: 118px;
+  background: linear-gradient(135deg, #e9c488, #b8864a);
+  border-radius: 999px 999px 10px 10px;
+}
+.auth-bottle-1 .auth-bottle-cap{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); width:34px; height:16px; border-radius:6px; background:#2a2019; }
+.auth-bottle-2{
+  left: 70%;
+  width: 76px; height: 86px;
+  background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(214,224,219,.75));
+  border-radius: 14px;
+}
+.auth-bottle-2 .auth-bottle-cap{ position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:42px; height:14px; border-radius:5px; background:#c9a26a; }
+.auth-bottle-3{
+  left: 86%;
+  width: 46px; height: 100px;
+  background: linear-gradient(135deg, rgba(167,201,185,.85), rgba(93,133,114,.85));
+  border-radius: 12px 12px 6px 6px;
+}
+.auth-bottle-3 .auth-bottle-dropper{ position:absolute; top:-22px; left:50%; transform:translateX(-50%); width:9px; height:24px; border-radius:4px; background:#2a2019; }
+
 .auth-aside-vignette{
   position: absolute; inset: 0;
-  background: linear-gradient(0deg, rgba(0,0,0,.35), transparent 45%);
+  background: linear-gradient(0deg, rgba(0,0,0,.55) 8%, rgba(0,0,0,.08) 42%, transparent 60%);
   pointer-events: none;
 }
 .auth-aside-leaf{
   position: absolute;
-  color: rgba(255,255,255,.1);
+  color: rgba(255,255,255,.08);
   pointer-events: none;
   line-height: 1;
 }
 .auth-aside-leaf i{ font-size: 1em; }
 .auth-aside-leaf-1{ font-size: 13rem; top: -3rem; right: -3rem; transform: rotate(12deg); }
-.auth-aside-leaf-2{ font-size: 9rem; bottom: -1.5rem; left: -2rem; transform: rotate(-18deg); }
 
 .auth-aside-content{ position: relative; z-index: 1; max-width: 380px; }
 .auth-aside .auth-logo-link{ display: inline-flex; text-decoration: none; margin-bottom: 2.75rem; }
