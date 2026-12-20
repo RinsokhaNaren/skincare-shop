@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\ProductReturn;
@@ -41,9 +42,9 @@ class ReportController extends Controller
             ->withSum(['purchaseDetails as purchased_qty' => fn ($q) => $q->whereHas(
                 'purchase', fn ($qq) => $qq->whereBetween('purchase_date', [$from, $to])
             )], 'qty')
-            ->withSum(['saleDetails as sold_qty' => fn ($q) => $q->whereHas(
-                'sale', fn ($qq) => $qq->whereBetween('sale_date', [$from, $to])
-            )], 'qty')
+            ->withSum(['orderItems as sold_qty' => fn ($q) => $q->whereHas(
+                'order', fn ($qq) => $qq->where('status', '!=', 'cancelled')->whereBetween('created_at', [$from, $to])
+            )], 'quantity')
             ->withSum(['returnDetails as returned_qty' => fn ($q) => $q->whereHas(
                 'return', fn ($qq) => $qq->whereBetween('return_date', [$from, $to])
             )], 'qty')
@@ -51,12 +52,12 @@ class ReportController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $topSellers = DB::table('sale_details')
-            ->join('sales', 'sales.id', '=', 'sale_details.sale_id')
-            ->join('products', 'products.id', '=', 'sale_details.product_id')
-            ->whereBetween('sales.sale_date', [$from, $to])
-            ->selectRaw('products.name as label, SUM(sale_details.qty) as value')
-            ->groupBy('products.id', 'products.name')
+        $topSellers = DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.status', '!=', 'cancelled')
+            ->whereBetween('orders.created_at', [$from, $to])
+            ->selectRaw('order_items.product_name as label, SUM(order_items.quantity) as value')
+            ->groupBy('order_items.product_name')
             ->orderByDesc('value')
             ->limit(10)
             ->get();
@@ -80,6 +81,20 @@ class ReportController extends Controller
             'from' => $from,
             'to' => $to,
             'chart' => $this->dailySeries('purchases', 'purchase_date', 'purchase_details', 'purchase_id', $from, $to),
+        ]);
+    }
+
+    public function orders(Request $request)
+    {
+        [$from, $to] = $this->resolveRange($request);
+
+        $orders = $this->ordersQuery($from, $to)->paginate(20)->withQueryString();
+
+        return view('admin.reports.orders', [
+            'orders' => $orders,
+            'from' => $from,
+            'to' => $to,
+            'chart' => $this->ordersDailySeries($from, $to),
         ]);
     }
 
@@ -119,9 +134,9 @@ class ReportController extends Controller
             ->withSum(['purchaseDetails as purchased_qty' => fn ($q) => $q->whereHas(
                 'purchase', fn ($qq) => $qq->whereBetween('purchase_date', [$from, $to])
             )], 'qty')
-            ->withSum(['saleDetails as sold_qty' => fn ($q) => $q->whereHas(
-                'sale', fn ($qq) => $qq->whereBetween('sale_date', [$from, $to])
-            )], 'qty')
+            ->withSum(['orderItems as sold_qty' => fn ($q) => $q->whereHas(
+                'order', fn ($qq) => $qq->where('status', '!=', 'cancelled')->whereBetween('created_at', [$from, $to])
+            )], 'quantity')
             ->withSum(['returnDetails as returned_qty' => fn ($q) => $q->whereHas(
                 'return', fn ($qq) => $qq->whereBetween('return_date', [$from, $to])
             )], 'qty')
@@ -149,6 +164,21 @@ class ReportController extends Controller
                 $r->details->sum('qty'), number_format($r->total, 2),
             ]),
             $from, $to, 'Purchase'
+        );
+    }
+
+    public function exportOrdersCsv(Request $request)
+    {
+        [$from, $to] = $this->resolveRange($request);
+        $records = $this->ordersQuery($from, $to)->get();
+
+        return $this->streamCsv('orders', ['Date', 'Order #', 'Customer', 'Status', 'Products', 'Qty', 'Total'],
+            $records->map(fn ($o) => [
+                $o->created_at?->format('Y-m-d'), '#' . $o->id, $o->user?->name ?? $o->full_name ?? '-', ucfirst($o->status),
+                $o->items->map(fn ($i) => $i->product_name)->filter()->join(', '),
+                $o->items->sum('quantity'), number_format($o->total, 2),
+            ]),
+            $from, $to, 'Order'
         );
     }
 
@@ -191,9 +221,9 @@ class ReportController extends Controller
             ->withSum(['purchaseDetails as purchased_qty' => fn ($q) => $q->whereHas(
                 'purchase', fn ($qq) => $qq->whereBetween('purchase_date', [$from, $to])
             )], 'qty')
-            ->withSum(['saleDetails as sold_qty' => fn ($q) => $q->whereHas(
-                'sale', fn ($qq) => $qq->whereBetween('sale_date', [$from, $to])
-            )], 'qty')
+            ->withSum(['orderItems as sold_qty' => fn ($q) => $q->whereHas(
+                'order', fn ($qq) => $qq->where('status', '!=', 'cancelled')->whereBetween('created_at', [$from, $to])
+            )], 'quantity')
             ->withSum(['returnDetails as returned_qty' => fn ($q) => $q->whereHas(
                 'return', fn ($qq) => $qq->whereBetween('return_date', [$from, $to])
             )], 'qty')
@@ -221,6 +251,21 @@ class ReportController extends Controller
                 $r->details->sum('qty'), '$' . number_format($r->total, 2),
             ]),
             $from, $to, 'purchases', 'Purchase'
+        );
+    }
+
+    public function exportOrdersPdf(Request $request)
+    {
+        [$from, $to] = $this->resolveRange($request);
+        $records = $this->ordersQuery($from, $to)->get();
+
+        return $this->streamPdf('Orders Report', ['Date', 'Order #', 'Customer', 'Status', 'Products', 'Qty', 'Total'],
+            $records->map(fn ($o) => [
+                $o->created_at?->format('Y-m-d'), '#' . $o->id, $o->user?->name ?? $o->full_name ?? '-', ucfirst($o->status),
+                $o->items->map(fn ($i) => $i->product_name)->filter()->join(', '),
+                $o->items->sum('quantity'), '$' . number_format($o->total, 2),
+            ]),
+            $from, $to, 'orders', 'Order'
         );
     }
 
@@ -260,6 +305,29 @@ class ReportController extends Controller
         return Purchase::with(['supplier', 'staff', 'details.product'])
             ->whereBetween('purchase_date', [$from, $to])
             ->latest('purchase_date');
+    }
+
+    /**
+     * Real website orders, excluding cancelled ones — the actual sales
+     * record for this store, since it doesn't sell in person.
+     */
+    private function ordersQuery(Carbon $from, Carbon $to)
+    {
+        return Order::with(['user', 'items'])
+            ->where('status', '!=', 'cancelled')
+            ->whereBetween('created_at', [$from, $to])
+            ->latest('created_at');
+    }
+
+    private function ordersDailySeries(Carbon $from, Carbon $to)
+    {
+        return DB::table('orders')
+            ->where('status', '!=', 'cancelled')
+            ->whereBetween('created_at', [$from, $to])
+            ->selectRaw('DATE(created_at) as d, COUNT(*) as qty, SUM(total) as total')
+            ->groupBy('d')
+            ->orderBy('d')
+            ->get();
     }
 
     private function salesQuery(Carbon $from, Carbon $to)

@@ -73,6 +73,11 @@ class Product extends Model
         return $this->hasMany(ReturnDetail::class);
     }
 
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
 
     /**
      * Add helper method on Product to log stock changes

@@ -396,6 +396,9 @@ Route::prefix('admin')
             Route::get('reports/purchases', [ReportController::class, 'purchases'])
                 ->name('reports.purchases');
 
+            Route::get('reports/orders', [ReportController::class, 'orders'])
+                ->name('reports.orders');
+
             Route::get('reports/sales', [ReportController::class, 'sales'])
                 ->name('reports.sales');
 
@@ -411,6 +414,11 @@ Route::prefix('admin')
                 ->name('reports.purchases.export-csv');
             Route::get('reports/purchases/export-pdf', [ReportController::class, 'exportPurchasesPdf'])
                 ->name('reports.purchases.export-pdf');
+
+            Route::get('reports/orders/export-csv', [ReportController::class, 'exportOrdersCsv'])
+                ->name('reports.orders.export-csv');
+            Route::get('reports/orders/export-pdf', [ReportController::class, 'exportOrdersPdf'])
+                ->name('reports.orders.export-pdf');
 
             Route::get('reports/sales/export-csv', [ReportController::class, 'exportSalesCsv'])
                 ->name('reports.sales.export-csv');
