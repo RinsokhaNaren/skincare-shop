@@ -69,7 +69,7 @@
                 {{ $l->entity_type }} #{{ $l->entity_id }}
               </td>
               <td style="max-width:420px;">
-                <pre class="small bg-light p-2 rounded mb-0">{{ json_encode($l->meta, JSON_PRETTY_PRINT) }}</pre>
+                <pre class="small bg-light p-2 rounded mb-0" style="max-height:200px; overflow:auto; white-space:pre-wrap; word-break:break-word;">{{ json_encode($l->meta, JSON_PRETTY_PRINT) }}</pre>
               </td>
             </tr>
           @empty
