@@ -130,4 +130,12 @@ return [
         'store-pickup' => 'មកយកទំនិញនៅហាង',
         'express-delivery' => 'ដឹកជញ្ជូនរហ័ស',
     ],
+
+    // Payment method descriptions (keyed by slug, falls back to the admin-entered description)
+    'payment_method_descriptions' => [
+        'cod' => 'បង់ប្រាក់ជាសាច់ប្រាក់នៅពេលទទួលទំនិញ។',
+        'aba-bank' => 'ផ្ទេរប្រាក់ទៅគណនី ABA របស់យើង ឬស្កេនកូដ KHQR រួចបញ្ចូលរូបភាពបង្កាន់ដៃ។',
+        'acleda-bank' => 'ផ្ទេរប្រាក់ទៅគណនី ACLEDA របស់យើង រួចបញ្ចូលរូបភាពបង្កាន់ដៃ។',
+        'wing' => 'ផ្ញើប្រាក់តាមរយៈកម្មវិធី Wing Bank រួចបញ្ចូលរូបភាពបង្កាន់ដៃ។',
+    ],
 ];

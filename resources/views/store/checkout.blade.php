@@ -171,7 +171,10 @@
                       <img src="{{ asset('storage/'.$pm->logo_path) }}" alt="{{ $pm->name }}" height="24" class="me-1">
                     @endif
                     <strong>{{ $pm->name }}</strong>
-                    @if($pm->description)
+                    @php($pmDescKey = 'store.payment_method_descriptions.'.$pm->slug)
+                    @if(__($pmDescKey) !== $pmDescKey)
+                      <div class="text-muted small">{{ __($pmDescKey) }}</div>
+                    @elseif($pm->description)
                       <div class="text-muted small">{{ $pm->description }}</div>
                     @endif
                   </label>
