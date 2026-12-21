@@ -128,24 +128,54 @@
 
 <div class="row g-3">
   <div class="col-lg-8">
-    <div class="card h-100">
+    <div class="card h-100" style="background:#121212;">
       <div class="card-body">
-        <h6 class="fw-semibold mb-3">Top 5 Products</h6>
+        <h6 class="fw-semibold mb-3" style="color:#fff;">Product Sales Breakdown</h6>
+        @php $monthlyTotalQty = $current['productBreakdown']->sum('qty_sold'); @endphp
         <div class="table-responsive">
-          <table class="table align-middle mb-0">
-            <thead><tr><th>#</th><th>Product</th><th class="text-end">Qty</th><th class="text-end">Revenue</th></tr></thead>
+          <table class="table table-sm align-middle mb-0" style="color:#eee;">
+            <thead>
+              <tr style="background:#c6ff00;">
+                <th style="color:#111;">Product Name</th>
+                <th style="color:#111;">Product ID</th>
+                <th class="text-end" style="color:#111;">Stock</th>
+                <th class="text-end" style="color:#111;">Qty Sold</th>
+                <th class="text-end" style="color:#111;">Qty %</th>
+                <th class="text-end" style="color:#111;">Avg Sale</th>
+                <th class="text-end" style="color:#111;">Cost Price</th>
+                <th class="text-end" style="color:#111;">Gross Value</th>
+              </tr>
+            </thead>
             <tbody>
-            @forelse($current['topProducts'] as $i => $p)
-              <tr>
-                <td class="text-muted">{{ $i + 1 }}</td>
-                <td class="fw-semibold">{{ $p->label }}</td>
-                <td class="text-end">{{ (int) $p->qty }}</td>
-                <td class="text-end">${{ number_format($p->revenue, 2) }}</td>
+            @forelse($current['productBreakdown'] as $p)
+              <tr style="border-color:#2a2a2a;">
+                <td>{{ $p->product_name }}</td>
+                <td>{{ $p->product_id ? 'P-' . str_pad($p->product_id, 3, '0', STR_PAD_LEFT) : '-' }}</td>
+                <td class="text-end">{{ $p->stock ?? '-' }}</td>
+                <td class="text-end">{{ number_format($p->qty_sold, 2) }}</td>
+                <td class="text-end">{{ $monthlyTotalQty > 0 ? number_format(($p->qty_sold / $monthlyTotalQty) * 100, 0) . '%' : '-' }}</td>
+                <td class="text-end">{{ number_format($p->avg_sale, 2) }}</td>
+                <td class="text-end">{{ $p->cost_price !== null ? number_format($p->cost_price, 2) : 'N/A' }}</td>
+                <td class="text-end">{{ number_format($p->gross_value, 2) }}</td>
               </tr>
             @empty
-              <tr><td colspan="4" class="text-center text-muted py-3">No sales this month.</td></tr>
+              <tr><td colspan="8" class="text-center py-3" style="color:#999;">No sales this month.</td></tr>
             @endforelse
             </tbody>
+            @if($current['productBreakdown']->isNotEmpty())
+            <tfoot>
+              <tr style="border-top:2px solid #c6ff00; font-weight:bold; color:#fff;">
+                <td>Total</td>
+                <td></td>
+                <td class="text-end">{{ $current['productBreakdown']->sum('stock') }}</td>
+                <td class="text-end">{{ number_format($monthlyTotalQty, 2) }}</td>
+                <td></td>
+                <td></td>
+                <td class="text-end">{{ number_format($current['productBreakdown']->sum('cost_price'), 2) }}</td>
+                <td class="text-end">{{ number_format($current['productBreakdown']->sum('gross_value'), 2) }}</td>
+              </tr>
+            </tfoot>
+            @endif
           </table>
         </div>
       </div>
